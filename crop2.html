@@ -1,0 +1,2048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crop Suggestion System</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    font-family:Arial,sans-serif;
+}
+body{
+    background:#f5faf6;
+    color:#183321;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+
+/* AUTH */
+.auth-page{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    background:linear-gradient(135deg,#e5f8e9,#f8fff9);
+}
+.auth-card{
+    width:100%;
+    max-width:430px;
+    background:white;
+    padding:30px;
+    border-radius:25px;
+    box-shadow:0 15px 45px rgba(0,0,0,.1);
+}
+.logo{
+    width:70px;
+    height:70px;
+    margin:auto;
+    background:#168c45;
+    color:white;
+    border-radius:22px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:35px;
+}
+.auth-card h1{
+    text-align:center;
+    margin:15px 0 5px;
+}
+.subtitle{
+    text-align:center;
+    color:#718077;
+    margin-bottom:22px;
+}
+label{
+    display:block;
+    margin:13px 0 7px;
+    font-weight:bold;
+    font-size:14px;
+}
+input,select{
+    width:100%;
+    padding:13px;
+    border:1px solid #d9e5dc;
+    border-radius:12px;
+    outline:none;
+    background:white;
+}
+input:focus,select:focus{
+    border-color:#168c45;
+}
+.password-wrap{
+    position:relative;
+}
+.password-wrap input{
+    padding-right:65px;
+}
+.show-password{
+    position:absolute;
+    right:10px;
+    top:50%;
+    transform:translateY(-50%);
+    border:none;
+    background:none;
+    color:#168c45;
+    font-weight:bold;
+}
+.primary{
+    width:100%;
+    border:none;
+    padding:14px;
+    border-radius:12px;
+    background:#168c45;
+    color:white;
+    font-weight:bold;
+    margin-top:18px;
+}
+.primary:hover{background:#107438}
+.secondary{
+    border:none;
+    padding:12px 16px;
+    border-radius:12px;
+    background:#e8f6ec;
+    color:#126d37;
+    font-weight:bold;
+}
+.auth-links{
+    display:flex;
+    justify-content:space-between;
+    margin-top:18px;
+}
+.auth-links button{
+    border:none;
+    background:none;
+    color:#168c45;
+}
+
+/* APP */
+#app{
+    display:none;
+    min-height:100vh;
+    padding-bottom:80px;
+}
+.topbar{
+    background:white;
+    padding:15px 20px;
+    position:sticky;
+    top:0;
+    z-index:20;
+    border-bottom:1px solid #e6eee8;
+}
+.topbar-inner{
+    max-width:1000px;
+    margin:auto;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+}
+.brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-weight:bold;
+}
+.brand-icon{
+    width:42px;
+    height:42px;
+    background:#168c45;
+    color:white;
+    border-radius:13px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+.language-select{
+    max-width:140px;
+}
+.container{
+    max-width:1000px;
+    margin:auto;
+    padding:25px 20px;
+}
+.page{display:none}
+.page.active{display:block}
+
+.hero{
+    background:linear-gradient(135deg,#0f7739,#25a85a);
+    color:white;
+    padding:35px;
+    border-radius:25px;
+    position:relative;
+    overflow:hidden;
+}
+.hero h1{font-size:32px}
+.hero p{
+    margin:10px 0 20px;
+    max-width:600px;
+    line-height:1.6;
+}
+.hero .primary{
+    width:auto;
+    background:white;
+    color:#13773b;
+}
+.stats-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:15px;
+    margin-top:20px;
+}
+.card{
+    background:white;
+    padding:20px;
+    border-radius:18px;
+    box-shadow:0 5px 18px rgba(0,0,0,.05);
+    margin-top:15px;
+}
+.stat{
+    text-align:center;
+}
+.stat .emoji{font-size:28px}
+.stat h3{margin-top:8px}
+
+.section-title{
+    margin:25px 0 5px;
+}
+.muted{
+    color:#728078;
+    font-size:13px;
+}
+
+/* FORM */
+.form-card{
+    max-width:800px;
+}
+.form-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:15px;
+}
+.form-group label{margin-top:0}
+.full{grid-column:1/-1}
+
+/* RESULTS */
+.results-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:15px;
+    margin-top:20px;
+}
+.crop-card{
+    background:white;
+    border-radius:20px;
+    padding:20px;
+    box-shadow:0 6px 20px rgba(0,0,0,.07);
+    position:relative;
+}
+.rank{
+    position:absolute;
+    top:15px;
+    right:15px;
+    background:#e5f7eb;
+    color:#14743b;
+    padding:6px 10px;
+    border-radius:20px;
+    font-size:12px;
+    font-weight:bold;
+}
+.crop-icon{
+    font-size:45px;
+}
+.score{
+    color:#168c45;
+    font-size:22px;
+    font-weight:bold;
+    margin:8px 0;
+}
+.info-row{
+    margin:8px 0;
+    font-size:14px;
+}
+.guide-btn{
+    width:100%;
+    border:none;
+    background:#e8f6ec;
+    color:#14743b;
+    padding:11px;
+    border-radius:10px;
+    margin-top:12px;
+    font-weight:bold;
+}
+.disclaimer{
+    background:#fff8df;
+    padding:15px;
+    border-radius:12px;
+    margin-top:20px;
+    font-size:13px;
+    line-height:1.5;
+}
+
+/* HISTORY */
+.history-card{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+}
+.history-card button{
+    border:none;
+    background:#e8f6ec;
+    color:#14743b;
+    padding:9px 12px;
+    border-radius:9px;
+}
+
+/* GUIDE */
+.guide-header{
+    background:#e7f7ec;
+    padding:25px;
+    border-radius:20px;
+    margin-bottom:20px;
+}
+.step{
+    display:flex;
+    gap:15px;
+    margin-top:15px;
+}
+.step-number{
+    min-width:40px;
+    height:40px;
+    background:#168c45;
+    color:white;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:bold;
+}
+.step p{
+    color:#66746b;
+    margin-top:5px;
+    line-height:1.5;
+}
+
+/* PROFILE */
+.profile-head{
+    text-align:center;
+}
+.avatar{
+    width:80px;
+    height:80px;
+    margin:auto;
+    border-radius:50%;
+    background:#def3e5;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:35px;
+}
+.logout{
+    width:100%;
+    border:none;
+    padding:13px;
+    border-radius:12px;
+    background:#ffe8e8;
+    color:#c22d2d;
+    margin-top:12px;
+    font-weight:bold;
+}
+
+/* NAV */
+.bottom-nav{
+    position:fixed;
+    left:0;
+    right:0;
+    bottom:0;
+    height:70px;
+    background:white;
+    display:flex;
+    justify-content:center;
+    border-top:1px solid #e2e9e4;
+    z-index:30;
+}
+.nav-btn{
+    max-width:180px;
+    flex:1;
+    border:none;
+    background:white;
+    color:#738078;
+    font-size:12px;
+}
+.nav-btn span{
+    display:block;
+    font-size:21px;
+    margin-bottom:3px;
+}
+.nav-btn.active{
+    color:#168c45;
+    font-weight:bold;
+}
+
+@media(max-width:750px){
+    .results-grid,.stats-grid{
+        grid-template-columns:1fr;
+    }
+    .form-grid{
+        grid-template-columns:1fr;
+    }
+    .full{grid-column:auto}
+    .hero{padding:25px}
+    .hero h1{font-size:26px}
+    .history-card{
+        align-items:flex-start;
+        flex-direction:column;
+    }
+    .brand span:last-child{display:none}
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginPage" class="auth-page">
+    <div class="auth-card">
+        <div class="logo">🌱</div>
+        <h1 id="loginTitle">Crop Suggestion System</h1>
+        <p class="subtitle" id="loginSubtitle">Smart farming starts here</p>
+
+        <label id="loginNameLabel">Farmer Name</label>
+        <input id="loginName" placeholder="Enter your name">
+
+        <label id="loginMobileLabel">Mobile Number</label>
+        <input id="loginMobile" maxlength="10" placeholder="Enter 10 digit number">
+
+        <label id="loginPasswordLabel">Password</label>
+        <div class="password-wrap">
+            <input type="password" id="loginPassword" placeholder="Enter password">
+            <button class="show-password" onclick="togglePassword('loginPassword')">Show</button>
+        </div>
+
+        <label>Language</label>
+        <select id="loginLanguage" onchange="changeLanguage(this.value)">
+            <option value="en">English</option>
+            <option value="kn">ಕನ್ನಡ</option>
+            <option value="hi">हिंदी</option>
+            <option value="ta">தமிழ்</option>
+            <option value="te">తెలుగు</option>
+        </select>
+
+        <button class="primary" id="loginButton" onclick="login()">Login</button>
+
+        <div class="auth-links">
+            <button onclick="forgotPassword()" id="forgotButton">Forgot Password?</button>
+            <button onclick="showRegister()" id="createButton">Create Account</button>
+        </div>
+    </div>
+</div>
+
+<!-- REGISTER -->
+<div id="registerPage" class="auth-page hidden">
+    <div class="auth-card">
+        <div class="logo">🌾</div>
+        <h1>Create Account</h1>
+        <p class="subtitle">Create your farmer profile</p>
+
+        <label>Full Name</label>
+        <input id="regName" placeholder="Enter full name">
+
+        <label>Mobile Number</label>
+        <input id="regMobile" maxlength="10" placeholder="Enter 10 digit number">
+
+        <label>Password</label>
+        <input type="password" id="regPassword" placeholder="Create password">
+
+        <label>Confirm Password</label>
+        <input type="password" id="regConfirm" placeholder="Confirm password">
+
+        <button class="primary" onclick="register()">Create Account</button>
+        <button class="secondary" style="width:100%;margin-top:10px" onclick="showLogin()">← Back to Login</button>
+    </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+<header class="topbar">
+    <div class="topbar-inner">
+        <div class="brand">
+            <div class="brand-icon">🌱</div>
+            <span>Crop Suggestion System</span>
+        </div>
+
+        <select class="language-select" id="appLanguage" onchange="changeLanguage(this.value)">
+            <option value="en">English</option>
+            <option value="kn">ಕನ್ನಡ</option>
+            <option value="hi">हिंदी</option>
+            <option value="ta">தமிழ்</option>
+            <option value="te">తెలుగు</option>
+        </select>
+    </div>
+</header>
+
+<div class="container">
+
+<!-- HOME -->
+<section id="homePage" class="page active">
+    <div class="hero">
+        <h1>Welcome, <span id="welcomeName">Farmer</span> 👋</h1>
+        <p id="heroText">Tell us about your farm conditions and get crop suggestions suitable for your land.</p>
+        <button class="primary" onclick="goToPage('suggestPage')">🌱 <span id="findCropText">Find Suitable Crop</span></button>
+    </div>
+
+    <div class="stats-grid">
+        <div class="card stat">
+            <div class="emoji">🌾</div>
+            <h3>16+</h3>
+            <p class="muted">Supported Crops</p>
+        </div>
+        <div class="card stat">
+            <div class="emoji">📋</div>
+            <h3 id="historyCount">0</h3>
+            <p class="muted">Previous Suggestions</p>
+        </div>
+        <div class="card stat">
+            <div class="emoji">🌍</div>
+            <h3>5</h3>
+            <p class="muted">Languages</p>
+        </div>
+    </div>
+</section>
+
+<!-- SUGGEST -->
+<section id="suggestPage" class="page">
+    <h2 id="farmInfoTitle">🌱 Enter Farm Information</h2>
+    <p class="muted">Fill the details below to find suitable crops.</p>
+
+    <div class="card form-card">
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label>State</label>
+                <input id="state" placeholder="Example: Karnataka">
+            </div>
+
+            <div class="form-group">
+                <label>District / Region</label>
+                <input id="district" placeholder="Example: Dharwad">
+            </div>
+
+            <div class="form-group">
+                <label>Temperature (°C)</label>
+                <input type="number" id="temperature" placeholder="Example: 28">
+            </div>
+
+            <div class="form-group">
+                <label>Soil Type</label>
+                <select id="soil">
+                    <option value="">Select Soil</option>
+                    <option>Black Soil</option>
+                    <option>Red Soil</option>
+                    <option>Sandy Soil</option>
+                    <option>Loamy Soil</option>
+                    <option>Clay Soil</option>
+                    <option>Alluvial Soil</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Weather / Climate</label>
+                <select id="weather">
+                    <option value="">Select Weather</option>
+                    <option>Sunny</option>
+                    <option>Rainy</option>
+                    <option>Cloudy</option>
+                    <option>Dry</option>
+                    <option>Humid</option>
+                    <option>Moderate</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Land Area</label>
+                <input type="number" id="land" placeholder="Example: 2">
+            </div>
+
+            <div class="form-group">
+                <label>Land Unit</label>
+                <select id="landUnit">
+                    <option>Acres</option>
+                    <option>Hectares</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Water Availability</label>
+                <select id="water">
+                    <option value="">Select Water Level</option>
+                    <option>Low</option>
+                    <option>Medium</option>
+                    <option>High</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Irrigation Method</label>
+                <select id="irrigation">
+                    <option>Rain-fed</option>
+                    <option>Borewell</option>
+                    <option>Canal</option>
+                    <option>Drip Irrigation</option>
+                    <option>Sprinkler Irrigation</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Season</label>
+                <select id="season">
+                    <option>Kharif</option>
+                    <option>Rabi</option>
+                    <option>Zaid / Summer</option>
+                    <option>Not Sure</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Rainfall</label>
+                <select id="rainfall">
+                    <option>Low</option>
+                    <option>Medium</option>
+                    <option>High</option>
+                    <option>Not Sure</option>
+                </select>
+            </div>
+
+            <div class="full">
+                <button class="primary" onclick="suggestCrops()">🌾 Suggest Best Crops</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="resultsSection" class="hidden">
+        <h2 class="section-title">🌾 Recommended Crops</h2>
+        <p class="muted">Top crops based on the conditions you entered.</p>
+        <div id="cropResults" class="results-grid"></div>
+
+        <div class="disclaimer">
+            ⚠️ Crop recommendations are generated for educational/project purposes.
+            Actual crop suitability may vary with local soil conditions, rainfall,
+            pests, market conditions and other agricultural factors. Consult a local
+            agricultural expert for important farming decisions.
+        </div>
+    </div>
+</section>
+
+<!-- HISTORY -->
+<section id="historyPage" class="page">
+    <h2>📋 Previous Crop Suggestions</h2>
+    <p class="muted">Your previous searches are saved here.</p>
+    <div id="historyList"></div>
+</section>
+
+<!-- GUIDE -->
+<section id="guidePage" class="page">
+    <div id="guideContent">
+        <h2>📖 Farming Guide</h2>
+        <div class="card">
+            <p>Select a recommended crop to see its complete growing guide.</p>
+        </div>
+    </div>
+</section>
+
+<!-- PROFILE -->
+<section id="profilePage" class="page">
+    <h2>👤 Profile</h2>
+
+    <div class="card profile-head">
+        <div class="avatar">👨‍🌾</div>
+        <h2 id="profileName" style="margin-top:10px">Farmer</h2>
+        <p class="muted" id="profileMobile"></p>
+        <p class="muted">Preferred Language: <span id="profileLanguage">English</span></p>
+    </div>
+
+    <button class="secondary" style="width:100%;margin-top:15px" onclick="changePassword()">Change Password</button>
+    <button class="logout" onclick="logout()">Logout</button>
+</section>
+
+</div>
+
+<nav class="bottom-nav">
+    <button class="nav-btn active" onclick="navigate('homePage',this)">
+        <span>🏠</span>Home
+    </button>
+    <button class="nav-btn" onclick="navigate('suggestPage',this)">
+        <span>🌱</span>Suggest
+    </button>
+    <button class="nav-btn" onclick="navigate('historyPage',this)">
+        <span>📋</span>History
+    </button>
+    <button class="nav-btn" onclick="navigate('guidePage',this)">
+        <span>📖</span>Guide
+    </button>
+    <button class="nav-btn" onclick="navigate('profilePage',this)">
+        <span>👤</span>Profile
+    </button>
+</nav>
+
+</div>
+
+<script>
+
+/* ==============================
+   USERS
+============================== */
+
+let users = JSON.parse(localStorage.getItem("cropUsers")) || [];
+let currentMobile = localStorage.getItem("cropCurrentUser");
+let currentLanguage = localStorage.getItem("cropLanguage") || "en";
+
+/* ==============================
+   CROP DATABASE
+============================== */
+
+const crops = [
+{
+ name:"Rice", icon:"🌾",
+ soils:["Clay Soil","Alluvial Soil","Loamy Soil"],
+ minTemp:20,maxTemp:35,
+ water:"High",
+ seasons:["Kharif"],
+ rainfall:["High"],
+ weather:["Rainy","Humid","Cloudy"],
+ duration:"110–150 days"
+},
+{
+ name:"Ragi", icon:"🌾",
+ soils:["Red Soil","Sandy Soil","Loamy Soil"],
+ minTemp:20,maxTemp:32,
+ water:"Low",
+ seasons:["Kharif","Rabi"],
+ rainfall:["Low","Medium"],
+ weather:["Dry","Sunny","Moderate"],
+ duration:"100–120 days"
+},
+{
+ name:"Jowar", icon:"🌾",
+ soils:["Black Soil","Loamy Soil"],
+ minTemp:25,maxTemp:35,
+ water:"Low",
+ seasons:["Kharif","Rabi"],
+ rainfall:["Low","Medium"],
+ weather:["Dry","Sunny","Moderate"],
+ duration:"100–125 days"
+},
+{
+ name:"Maize", icon:"🌽",
+ soils:["Loamy Soil","Alluvial Soil","Red Soil"],
+ minTemp:18,maxTemp:32,
+ water:"Medium",
+ seasons:["Kharif","Rabi"],
+ rainfall:["Medium"],
+ weather:["Sunny","Moderate"],
+ duration:"90–120 days"
+},
+{
+ name:"Cotton", icon:"☁️",
+ soils:["Black Soil","Alluvial Soil"],
+ minTemp:21,maxTemp:35,
+ water:"Medium",
+ seasons:["Kharif"],
+ rainfall:["Medium"],
+ weather:["Sunny","Dry","Moderate"],
+ duration:"150–180 days"
+},
+{
+ name:"Groundnut", icon:"🥜",
+ soils:["Red Soil","Sandy Soil","Loamy Soil"],
+ minTemp:20,maxTemp:32,
+ water:"Low",
+ seasons:["Kharif","Rabi"],
+ rainfall:["Low","Medium"],
+ weather:["Sunny","Dry","Moderate"],
+ duration:"100–130 days"
+},
+{
+ name:"Sugarcane", icon:"🎋",
+ soils:["Loamy Soil","Alluvial Soil","Black Soil"],
+ minTemp:20,maxTemp:35,
+ water:"High",
+ seasons:["Kharif","Zaid / Summer"],
+ rainfall:["Medium","High"],
+ weather:["Sunny","Humid"],
+ duration:"10–18 months"
+},
+{
+ name:"Wheat", icon:"🌾",
+ soils:["Loamy Soil","Alluvial Soil","Clay Soil"],
+ minTemp:10,maxTemp:25,
+ water:"Medium",
+ seasons:["Rabi"],
+ rainfall:["Low","Medium"],
+ weather:["Dry","Moderate"],
+ duration:"110–140 days"
+},
+{
+ name:"Tomato", icon:"🍅",
+ soils:["Loamy Soil","Sandy Soil"],
+ minTemp:18,maxTemp:30,
+ water:"Medium",
+ seasons:["Kharif","Rabi","Zaid / Summer"],
+ rainfall:["Low","Medium"],
+ weather:["Sunny","Moderate"],
+ duration:"90–120 days"
+},
+{
+ name:"Onion", icon:"🧅",
+ soils:["Loamy Soil","Sandy Soil","Alluvial Soil"],
+ minTemp:13,maxTemp:30,
+ water:"Medium",
+ seasons:["Rabi","Kharif"],
+ rainfall:["Low","Medium"],
+ weather:["Dry","Moderate"],
+ duration:"100–150 days"
+},
+{
+ name:"Chilli", icon:"🌶️",
+ soils:["Loamy Soil","Black Soil","Red Soil"],
+ minTemp:20,maxTemp:32,
+ water:"Medium",
+ seasons:["Kharif","Rabi"],
+ rainfall:["Medium"],
+ weather:["Sunny","Moderate"],
+ duration:"120–150 days"
+},
+{
+ name:"Potato", icon:"🥔",
+ soils:["Loamy Soil","Sandy Soil"],
+ minTemp:12,maxTemp:24,
+ water:"Medium",
+ seasons:["Rabi"],
+ rainfall:["Low","Medium"],
+ weather:["Moderate","Cloudy"],
+ duration:"90–120 days"
+},
+{
+ name:"Sunflower", icon:"🌻",
+ soils:["Black Soil","Loamy Soil","Red Soil"],
+ minTemp:20,maxTemp:30,
+ water:"Low",
+ seasons:["Kharif","Rabi"],
+ rainfall:["Low","Medium"],
+ weather:["Sunny","Dry"],
+ duration:"80–110 days"
+},
+{
+ name:"Soybean", icon:"🫘",
+ soils:["Black Soil","Loamy Soil"],
+ minTemp:20,maxTemp:30,
+ water:"Medium",
+ seasons:["Kharif"],
+ rainfall:["Medium"],
+ weather:["Moderate","Humid"],
+ duration:"90–120 days"
+},
+{
+ name:"Tur / Pigeon Pea", icon:"🌿",
+ soils:["Black Soil","Red Soil","Loamy Soil"],
+ minTemp:20,maxTemp:35,
+ water:"Low",
+ seasons:["Kharif"],
+ rainfall:["Low","Medium"],
+ weather:["Dry","Sunny","Moderate"],
+ duration:"150–200 days"
+},
+{
+ name:"Green Gram", icon:"🌱",
+ soils:["Loamy Soil","Sandy Soil","Red Soil"],
+ minTemp:25,maxTemp:35,
+ water:"Low",
+ seasons:["Kharif","Zaid / Summer"],
+ rainfall:["Low","Medium"],
+ weather:["Sunny","Dry"],
+ duration:"60–90 days"
+}
+];
+
+/* ==============================
+   LANGUAGES
+============================== */
+
+const languageText = {
+ en:{
+   title:"Crop Suggestion System",
+   subtitle:"Smart farming starts here",
+   farmer:"Farmer Name",
+   mobile:"Mobile Number",
+   password:"Password",
+   login:"Login",
+   create:"Create Account",
+   forgot:"Forgot Password?",
+   welcome:"Welcome",
+   find:"Find Suitable Crop",
+   farm:"Enter Farm Information"
+ },
+ kn:{
+   title:"ಬೆಳೆ ಸಲಹೆ ವ್ಯವಸ್ಥೆ",
+   subtitle:"ಸ್ಮಾರ್ಟ್ ಕೃಷಿ ಇಲ್ಲಿ ಆರಂಭವಾಗುತ್ತದೆ",
+   farmer:"ರೈತರ ಹೆಸರು",
+   mobile:"ಮೊಬೈಲ್ ಸಂಖ್ಯೆ",
+   password:"ಪಾಸ್‌ವರ್ಡ್",
+   login:"ಲಾಗಿನ್",
+   create:"ಹೊಸ ಖಾತೆ ತೆರೆಯಿರಿ",
+   forgot:"ಪಾಸ್‌ವರ್ಡ್ ಮರೆತಿರಾ?",
+   welcome:"ಸ್ವಾಗತ",
+   find:"ಸೂಕ್ತ ಬೆಳೆ ಹುಡುಕಿ",
+   farm:"ಕೃಷಿ ಮಾಹಿತಿ ನಮೂದಿಸಿ"
+ },
+ hi:{
+   title:"फसल सुझाव प्रणाली",
+   subtitle:"स्मार्ट खेती यहाँ से शुरू होती है",
+   farmer:"किसान का नाम",
+   mobile:"मोबाइल नंबर",
+   password:"पासवर्ड",
+   login:"लॉगिन",
+   create:"नया खाता बनाएं",
+   forgot:"पासवर्ड भूल गए?",
+   welcome:"स्वागत",
+   find:"उपयुक्त फसल खोजें",
+   farm:"खेती की जानकारी दर्ज करें"
+ }
+};
+
+/* ==============================
+   REGISTER / LOGIN
+============================== */
+
+function showRegister(){
+ document.getElementById("loginPage").classList.add("hidden");
+ document.getElementById("registerPage").classList.remove("hidden");
+}
+
+function showLogin(){
+ document.getElementById("registerPage").classList.add("hidden");
+ document.getElementById("loginPage").classList.remove("hidden");
+}
+
+function register(){
+ const name=document.getElementById("regName").value.trim();
+ const mobile=document.getElementById("regMobile").value.trim();
+ const password=document.getElementById("regPassword").value;
+ const confirm=document.getElementById("regConfirm").value;
+
+ if(!name || !mobile || !password || !confirm){
+   alert("Please fill all fields.");
+   return;
+ }
+
+ if(!/^[0-9]{10}$/.test(mobile)){
+   alert("Enter a valid 10-digit mobile number.");
+   return;
+ }
+
+ if(password.length<4){
+   alert("Password must have at least 4 characters.");
+   return;
+ }
+
+ if(password!==confirm){
+   alert("Passwords do not match.");
+   return;
+ }
+
+ if(users.some(u=>u.mobile===mobile)){
+   alert("Account already exists.");
+   return;
+ }
+
+ users.push({
+   name,
+   mobile,
+   password,
+   language:currentLanguage,
+   history:[]
+ });
+
+ saveUsers();
+
+ alert("Account created successfully. Please login.");
+
+ document.getElementById("loginName").value=name;
+ document.getElementById("loginMobile").value=mobile;
+ showLogin();
+}
+
+function login(){
+ const name=document.getElementById("loginName").value.trim();
+ const mobile=document.getElementById("loginMobile").value.trim();
+ const password=document.getElementById("loginPassword").value;
+
+ const user=users.find(u=>
+   u.mobile===mobile &&
+   u.password===password
+ );
+
+ if(!user){
+   alert("Invalid mobile number or password.");
+   return;
+ }
+
+ if(name && name.toLowerCase()!==user.name.toLowerCase()){
+   alert("Farmer name does not match.");
+   return;
+ }
+
+ currentMobile=mobile;
+ localStorage.setItem("cropCurrentUser",mobile);
+
+ document.getElementById("loginPage").style.display="none";
+ document.getElementById("app").style.display="block";
+
+ renderUser();
+}
+
+function logout(){
+ localStorage.removeItem("cropCurrentUser");
+ currentMobile=null;
+
+ document.getElementById("app").style.display="none";
+ document.getElementById("loginPage").style.display="flex";
+ document.getElementById("loginPassword").value="";
+}
+
+function forgotPassword(){
+ const mobile=prompt("Enter registered mobile number:");
+ const user=users.find(u=>u.mobile===mobile);
+
+ if(!user){
+   alert("Account not found.");
+   return;
+ }
+
+ const password=prompt("Enter new password:");
+
+ if(!password || password.length<4){
+   alert("Password must have at least 4 characters.");
+   return;
+ }
+
+ user.password=password;
+ saveUsers();
+ alert("Password changed successfully.");
+}
+
+function changePassword(){
+ const user=getUser();
+ const old=prompt("Enter current password:");
+
+ if(old!==user.password){
+   alert("Incorrect current password.");
+   return;
+ }
+
+ const newPass=prompt("Enter new password:");
+
+ if(!newPass || newPass.length<4){
+   alert("Password must contain at least 4 characters.");
+   return;
+ }
+
+ user.password=newPass;
+ saveUsers();
+ alert("Password changed successfully.");
+}
+
+function togglePassword(id){
+ const input=document.getElementById(id);
+ input.type=input.type==="password"?"text":"password";
+}
+
+/* ==============================
+   CROP ALGORITHM
+============================== */
+
+function suggestCrops(){
+
+ const temp=Number(document.getElementById("temperature").value);
+ const soil=document.getElementById("soil").value;
+ const weather=document.getElementById("weather").value;
+ const water=document.getElementById("water").value;
+ const season=document.getElementById("season").value;
+ const rainfall=document.getElementById("rainfall").value;
+ const state=document.getElementById("state").value.trim();
+ const district=document.getElementById("district").value.trim();
+ const land=document.getElementById("land").value;
+ const unit=document.getElementById("landUnit").value;
+ const irrigation=document.getElementById("irrigation").value;
+
+ if(!temp || !soil || !weather || !water || !state || !district || !land){
+   alert("Please fill all important farm details.");
+   return;
+ }
+
+ let results=crops.map(crop=>{
+   let score=0;
+
+   if(crop.soils.includes(soil)) score+=25;
+
+   if(temp>=crop.minTemp && temp<=crop.maxTemp)
+      score+=25;
+   else if(temp>=crop.minTemp-3 && temp<=crop.maxTemp+3)
+      score+=12;
+
+   if(crop.water===water) score+=15;
+
+   if(season==="Not Sure" || crop.seasons.includes(season))
+      score+=15;
+
+   if(rainfall==="Not Sure" || crop.rainfall.includes(rainfall))
+      score+=10;
+
+   if(crop.weather.includes(weather))
+      score+=10;
+
+   return {...crop,score};
+ });
+
+ results.sort((a,b)=>b.score-a.score);
+
+ const top3=results.slice(0,3);
+
+ showResults(top3);
+
+ const user=getUser();
+
+ const record={
+   date:new Date().toLocaleString(),
+   temperature:temp,
+   soil,
+   weather,
+   water,
+   season,
+   rainfall,
+   irrigation,
+   state,
+   district,
+   land:land+" "+unit,
+   crops:top3.map(c=>({
+      name:c.name,
+      score:c.score
+   }))
+ };
+
+ user.history.unshift(record);
+ saveUsers();
+ renderHistory();
+}
+
+/* ==============================
+   RESULTS
+============================== */
+
+function showResults(results){
+
+ const container=document.getElementById("cropResults");
+ container.innerHTML="";
+
+ results.forEach((crop,index)=>{
+
+   let reason=
+   `Suitable for ${crop.soils.join(", ")} and grows well around ${crop.minTemp}–${crop.maxTemp}°C.`;
+
+   container.innerHTML+=`
+   <div class="crop-card">
+      <div class="rank">#${index+1}</div>
+
+      <div class="crop-icon">${crop.icon}</div>
+
+      <h2>${crop.name}</h2>
+
+      <div class="score">${crop.score}% Match</div>
+
+      <div class="info-row">
+        🌱 <b>Soil:</b> ${crop.soils.join(", ")}
+      </div>
+
+      <div class="info-row">
+        🌡️ <b>Temperature:</b>
+        ${crop.minTemp}–${crop.maxTemp}°C
+      </div>
+
+      <div class="info-row">
+        💧 <b>Water:</b> ${crop.water}
+      </div>
+
+      <div class="info-row">
+        📅 <b>Season:</b> ${crop.seasons.join(", ")}
+      </div>
+
+      <div class="info-row">
+        ⏱️ <b>Duration:</b> ${crop.duration}
+      </div>
+
+      <p class="muted">${reason}</p>
+
+      <button
+        class="guide-btn"
+        onclick="showGuide('${crop.name.replaceAll("'","\\'")}')">
+        📖 View Growing Guide
+      </button>
+   </div>
+   `;
+ });
+
+ document.getElementById("resultsSection").classList.remove("hidden");
+
+ document.getElementById("resultsSection").scrollIntoView({
+    behavior:"smooth"
+ });
+}
+
+/* ==============================
+   GUIDE
+============================== */
+
+function showGuide(cropName){
+
+ const crop=crops.find(c=>c.name===cropName);
+
+ if(!crop) return;
+
+ const steps=[
+   ["Land Preparation",
+   "Remove weeds and old crop residues. Plough the land properly and make the field level before planting."],
+
+   ["Soil Preparation",
+   `Prepare well-drained soil. ${crop.name} is generally suitable for ${crop.soils.join(", ")}.`],
+
+   ["Seed Selection",
+   "Choose healthy, clean and good-quality seeds from a reliable source. Select varieties suitable for your local area."],
+
+   ["Sowing",
+   "Sow at the recommended local planting time. Maintain suitable spacing so plants receive enough sunlight and nutrients."],
+
+   ["Irrigation",
+   `This crop generally has ${crop.water.toLowerCase()} water requirement. Avoid unnecessary waterlogging and irrigate according to soil moisture.`],
+
+   ["Nutrient Management",
+   "Use compost or well-decomposed organic manure where suitable. For exact fertilizer quantities, use a soil test and follow local agricultural guidance."],
+
+   ["Weed Management",
+   "Inspect the field regularly and remove weeds, especially during the early stages of crop growth."],
+
+   ["Pest & Disease Monitoring",
+   "Regularly check leaves, stems and roots for unusual spots, insects, wilting or damage. Seek agricultural guidance when serious symptoms appear."],
+
+   ["Crop Maintenance",
+   "Maintain proper irrigation, field cleanliness and plant spacing. Observe crop growth regularly."],
+
+   ["Harvesting",
+   `The approximate growing duration is ${crop.duration}. Harvest when the crop reaches proper maturity according to the variety and local conditions.`],
+
+   ["Storage",
+   "Dry harvested produce properly where required and store it in a clean, dry and well-ventilated place protected from moisture and pests."]
+ ];
+
+ let html=`
+ <div class="guide-header">
+   <div style="font-size:50px">${crop.icon}</div>
+   <h1>How to Grow ${crop.name}</h1>
+
+   <p style="margin-top:10px">
+     🌡️ ${crop.minTemp}–${crop.maxTemp}°C
+     &nbsp; | &nbsp;
+     💧 ${crop.water} Water
+     &nbsp; | &nbsp;
+     ⏱️ ${crop.duration}
+   </p>
+
+   <p style="margin-top:8px">
+     🌱 Soil: ${crop.soils.join(", ")}
+   </p>
+
+   <p>
+     📅 Best Season: ${crop.seasons.join(", ")}
+   </p>
+ </div>
+ `;
+
+ steps.forEach((step,index)=>{
+   html+=`
+   <div class="card step">
+      <div class="step-number">${index+1}</div>
+      <div>
+         <h3>${step[0]}</h3>
+         <p>${step[1]}</p>
+      </div>
+   </div>
+   `;
+ });
+
+ html+=`
+ <div class="disclaimer">
+ ⚠️ This growing guide is for educational purposes.
+ Local crop varieties and farming conditions can require different practices.
+ Follow local agricultural recommendations for important farming decisions.
+ </div>
+ `;
+
+ document.getElementById("guideContent").innerHTML=html;
+
+ goToPage("guidePage");
+}
+
+/* ==============================
+   HISTORY
+============================== */
+
+function renderHistory(){
+
+ const user=getUser();
+ const container=document.getElementById("historyList");
+
+ document.getElementById("historyCount").innerText=
+ user?.history?.length || 0;
+
+ if(!user || !user.history || user.history.length===0){
+   container.innerHTML=`
+   <div class="card">
+     <p>No previous suggestions yet.</p>
+   </div>`;
+   return;
+ }
+
+ container.innerHTML="";
+
+ user.history.forEach((item,index)=>{
+   container.innerHTML+=`
+   <div class="card history-card">
+
+      <div>
+        <h3>🌾 ${item.crops.map(c=>c.name).join(", ")}</h3>
+
+        <p class="muted" style="margin-top:5px">
+          ${item.date}
+        </p>
+
+        <p style="margin-top:8px">
+          🌱 ${item.soil} |
+          🌡️ ${item.temperature}°C |
+          ☁️ ${item.weather} |
+          💧 ${item.water}
+        </p>
+
+        <p class="muted">
+          📍 ${item.district}, ${item.state}
+          • ${item.land}
+        </p>
+      </div>
+
+      <button onclick="openHistory(${index})">
+        Open
+      </button>
+   </div>
+   `;
+ });
+}
+
+function openHistory(index){
+
+ const user=getUser();
+ const item=user.history[index];
+
+ const result=item.crops.map(saved=>{
+   const crop=crops.find(c=>c.name===saved.name);
+   return {...crop,score:saved.score};
+ });
+
+ goToPage("suggestPage");
+ showResults(result);
+}
+
+/* ==============================
+   LANGUAGE
+============================== */
+
+function changeLanguage(lang){
+
+ currentLanguage=lang;
+
+ localStorage.setItem("cropLanguage",lang);
+
+ document.getElementById("loginLanguage").value=lang;
+ document.getElementById("appLanguage").value=lang;
+
+ const t=languageText[lang];
+
+ document.getElementById("loginTitle").innerText=t.title;
+ document.getElementById("loginSubtitle").innerText=t.subtitle;
+ document.getElementById("loginNameLabel").innerText=t.farmer;
+ document.getElementById("loginMobileLabel").innerText=t.mobile;
+ document.getElementById("loginPasswordLabel").innerText=t.password;
+ document.getElementById("loginButton").innerText=t.login;
+ document.getElementById("createButton").innerText=t.create;
+ document.getElementById("forgotButton").innerText=t.forgot;
+ document.getElementById("findCropText").innerText=t.find;
+ document.getElementById("farmInfoTitle").innerText="🌱 "+t.farm;
+
+ const user=getUser();
+
+ if(user){
+   user.language=lang;
+   saveUsers();
+
+   document.getElementById("profileLanguage").innerText=
+   lang==="en"?"English":lang==="kn"?"ಕನ್ನಡ":"हिंदी";
+ }
+}
+
+/* ==============================
+   NAVIGATION
+============================== */
+
+function navigate(page,button){
+
+ document.querySelectorAll(".page").forEach(p=>
+    p.classList.remove("active")
+ );
+
+ document.getElementById(page).classList.add("active");
+
+ document.querySelectorAll(".nav-btn").forEach(b=>
+    b.classList.remove("active")
+ );
+
+ if(button) button.classList.add("active");
+
+ if(page==="historyPage") renderHistory();
+}
+
+function goToPage(page){
+
+ document.querySelectorAll(".page").forEach(p=>
+    p.classList.remove("active")
+ );
+
+ document.getElementById(page).classList.add("active");
+
+ document.querySelectorAll(".nav-btn").forEach(b=>
+    b.classList.remove("active")
+ );
+
+ const pages=[
+ "homePage",
+ "suggestPage",
+ "historyPage",
+ "guidePage",
+ "profilePage"
+ ];
+
+ const index=pages.indexOf(page);
+
+ if(index>=0){
+   document.querySelectorAll(".nav-btn")[index]
+   .classList.add("active");
+ }
+
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ==============================
+   USER HELPERS
+============================== */
+
+function getUser(){
+ return users.find(u=>u.mobile===currentMobile);
+}
+
+function saveUsers(){
+ localStorage.setItem("cropUsers",JSON.stringify(users));
+}
+
+function renderUser(){
+
+ const user=getUser();
+
+ if(!user) return;
+
+ document.getElementById("welcomeName").innerText=user.name;
+ document.getElementById("profileName").innerText=user.name;
+ document.getElementById("profileMobile").innerText=user.mobile;
+
+ document.getElementById("profileLanguage").innerText=
+ user.language==="kn"?"ಕನ್ನಡ":
+ user.language==="hi"?"हिंदी":"English";
+
+ renderHistory();
+ changeLanguage(user.language || "en");
+}
+
+/* ==============================
+   START APP
+============================== */
+
+window.onload=function(){
+
+ changeLanguage(currentLanguage);
+
+ if(currentMobile && getUser()){
+
+   document.getElementById("loginPage").style.display="none";
+   document.getElementById("app").style.display="block";
+
+   renderUser();
+ }
+};
+
+</script>
+
+<script>
+/* =========================================================
+   COMPLETE MULTI-LANGUAGE LAYER
+   English / Kannada / Hindi / Tamil / Telugu
+   Keeps algorithm values in English so crop matching works.
+========================================================= */
+const fullTranslations = {
+en: {
+ appTitle:"Crop Suggestion System", subtitle:"Smart farming starts here",
+ farmer:"Farmer Name", mobile:"Mobile Number", password:"Password",
+ login:"Login", create:"Create Account", forgot:"Forgot Password?",
+ language:"Language", show:"Show", hide:"Hide",
+ regTitle:"Create Account", regSubtitle:"Create your farmer profile",
+ fullName:"Full Name", confirmPassword:"Confirm Password", backLogin:"← Back to Login",
+ welcome:"Welcome", hero:"Tell us about your farm conditions and get crop suggestions suitable for your land.",
+ findCrop:"Find Suitable Crop", supported:"Supported Crops", previous:"Previous Suggestions", languages:"Languages",
+ farmInfo:"🌱 Enter Farm Information", farmDesc:"Fill the details below to find suitable crops.",
+ state:"State", district:"District / Region", temperature:"Temperature (°C)", soil:"Soil Type",
+ selectSoil:"Select Soil", blackSoil:"Black Soil", redSoil:"Red Soil", sandySoil:"Sandy Soil",
+ loamySoil:"Loamy Soil", claySoil:"Clay Soil", alluvialSoil:"Alluvial Soil",
+ weather:"Weather / Climate", selectWeather:"Select Weather", sunny:"Sunny", rainy:"Rainy",
+ cloudy:"Cloudy", dry:"Dry", humid:"Humid", moderate:"Moderate",
+ land:"Land Area", landUnit:"Land Unit", acres:"Acres", hectares:"Hectares",
+ water:"Water Availability", selectWater:"Select Water Level", low:"Low", medium:"Medium", high:"High",
+ irrigation:"Irrigation Method", rainfed:"Rain-fed", borewell:"Borewell", canal:"Canal",
+ drip:"Drip Irrigation", sprinkler:"Sprinkler Irrigation",
+ season:"Season", kharif:"Kharif", rabi:"Rabi", zaid:"Zaid / Summer", notSure:"Not Sure",
+ rainfall:"Rainfall", suggestBest:"🌾 Suggest Best Crops", recommended:"🌾 Recommended Crops",
+ topCrops:"Top crops based on the conditions you entered.",
+ disclaimer:"⚠️ Crop recommendations are generated for educational/project purposes. Actual crop suitability may vary with local soil conditions, rainfall, pests, market conditions and other agricultural factors. Consult a local agricultural expert for important farming decisions.",
+ history:"📋 Previous Crop Suggestions", historyDesc:"Your previous searches are saved here.",
+ noHistory:"No previous suggestions yet.", open:"Open",
+ guide:"📖 Farming Guide", guideIntro:"Select a recommended crop to see its complete growing guide.",
+ profile:"👤 Profile", preferred:"Preferred Language:", changePassword:"Change Password", logout:"Logout",
+ viewGuide:"📖 View Growing Guide", match:"Match", soilLabel:"Soil:", tempLabel:"Temperature:",
+ waterLabel:"Water:", seasonLabel:"Season:", durationLabel:"Duration:",
+ howGrow:"How to Grow", bestSeason:"Best Season:", guideDisclaimer:"⚠️ This growing guide is for educational purposes. Local crop varieties and farming conditions can require different practices. Follow local agricultural recommendations for important farming decisions.",
+ landPrep:"Land Preparation", landPrepDesc:"Remove weeds and old crop residues. Plough the land properly and make the field level before planting.",
+ soilPrep:"Soil Preparation", soilPrepDesc:"Prepare well-drained soil. This crop is generally suitable for the listed soil types.",
+ seed:"Seed Selection", seedDesc:"Choose healthy, clean and good-quality seeds from a reliable source. Select varieties suitable for your local area.",
+ sowing:"Sowing", sowingDesc:"Sow at the recommended local planting time. Maintain suitable spacing so plants receive enough sunlight and nutrients.",
+ irrigationStep:"Irrigation", irrigationDesc:"This crop has the stated water requirement. Avoid unnecessary waterlogging and irrigate according to soil moisture.",
+ nutrients:"Nutrient Management", nutrientsDesc:"Use compost or well-decomposed organic manure where suitable. For exact fertilizer quantities, use a soil test and follow local agricultural guidance.",
+ weeds:"Weed Management", weedsDesc:"Inspect the field regularly and remove weeds, especially during the early stages of crop growth.",
+ pest:"Pest & Disease Monitoring", pestDesc:"Regularly check leaves, stems and roots for unusual spots, insects, wilting or damage. Seek agricultural guidance when serious symptoms appear.",
+ maintenance:"Crop Maintenance", maintenanceDesc:"Maintain proper irrigation, field cleanliness and plant spacing. Observe crop growth regularly.",
+ harvesting:"Harvesting", harvestingDesc:"Harvest when the crop reaches proper maturity according to the variety and local conditions.",
+ storage:"Storage", storageDesc:"Dry harvested produce properly where required and store it in a clean, dry and well-ventilated place protected from moisture and pests.",
+ alertFill:"Please fill all important farm details.", alertInvalid:"Invalid mobile number or password.",
+ alertName:"Farmer name does not match.", alertAccount:"Account already exists.",
+ alertCreated:"Account created successfully. Please login.", alertNotFound:"Account not found.",
+ alertPassword:"Password changed successfully.", alertWrongPassword:"Incorrect current password.",
+ alertAll:"Please fill all fields.", alertMobile:"Enter a valid 10-digit mobile number.",
+ alertPassLength:"Password must have at least 4 characters.", alertPassMatch:"Passwords do not match.",
+ promptMobile:"Enter registered mobile number:", promptNewPass:"Enter new password:",
+ promptOldPass:"Enter current password:", rank:"Rank"
+},
+kn: {
+ appTitle:"ಬೆಳೆ ಸಲಹೆ ವ್ಯವಸ್ಥೆ", subtitle:"ಸ್ಮಾರ್ಟ್ ಕೃಷಿ ಇಲ್ಲಿ ಆರಂಭವಾಗುತ್ತದೆ",
+ farmer:"ರೈತರ ಹೆಸರು", mobile:"ಮೊಬೈಲ್ ಸಂಖ್ಯೆ", password:"ಪಾಸ್‌ವರ್ಡ್",
+ login:"ಲಾಗಿನ್", create:"ಖಾತೆ ರಚಿಸಿ", forgot:"ಪಾಸ್‌ವರ್ಡ್ ಮರೆತಿರಾ?",
+ language:"ಭಾಷೆ", show:"ತೋರಿಸಿ", hide:"ಮರೆಮಾಡಿ",
+ regTitle:"ಖಾತೆ ರಚಿಸಿ", regSubtitle:"ನಿಮ್ಮ ರೈತ ಪ್ರೊಫೈಲ್ ರಚಿಸಿ",
+ fullName:"ಪೂರ್ಣ ಹೆಸರು", confirmPassword:"ಪಾಸ್‌ವರ್ಡ್ ದೃಢೀಕರಿಸಿ", backLogin:"← ಲಾಗಿನ್‌ಗೆ ಹಿಂತಿರುಗಿ",
+ welcome:"ಸ್ವಾಗತ", hero:"ನಿಮ್ಮ ಜಮೀನಿನ ಪರಿಸ್ಥಿತಿಗಳನ್ನು ನಮೂದಿಸಿ ಮತ್ತು ಸೂಕ್ತ ಬೆಳೆಗಳ ಸಲಹೆ ಪಡೆಯಿರಿ.",
+ findCrop:"ಸೂಕ್ತ ಬೆಳೆ ಹುಡುಕಿ", supported:"ಲಭ್ಯವಿರುವ ಬೆಳೆಗಳು", previous:"ಹಿಂದಿನ ಸಲಹೆಗಳು", languages:"ಭಾಷೆಗಳು",
+ farmInfo:"🌱 ಕೃಷಿ ಮಾಹಿತಿಯನ್ನು ನಮೂದಿಸಿ", farmDesc:"ಸೂಕ್ತ ಬೆಳೆಗಳನ್ನು ಹುಡುಕಲು ಕೆಳಗಿನ ವಿವರಗಳನ್ನು ಭರ್ತಿ ಮಾಡಿ.",
+ state:"ರಾಜ್ಯ", district:"ಜಿಲ್ಲೆ / ಪ್ರದೇಶ", temperature:"ತಾಪಮಾನ (°C)", soil:"ಮಣ್ಣಿನ ವಿಧ",
+ selectSoil:"ಮಣ್ಣನ್ನು ಆಯ್ಕೆಮಾಡಿ", blackSoil:"ಕಪ್ಪು ಮಣ್ಣು", redSoil:"ಕೆಂಪು ಮಣ್ಣು", sandySoil:"ಮರಳು ಮಣ್ಣು",
+ loamySoil:"ಲೋಮಿ ಮಣ್ಣು", claySoil:"ಜೇಡಿ ಮಣ್ಣು", alluvialSoil:"ಮೆಕ್ಕಲು ಮಣ್ಣು",
+ weather:"ಹವಾಮಾನ", selectWeather:"ಹವಾಮಾನ ಆಯ್ಕೆಮಾಡಿ", sunny:"ಬಿಸಿಲು", rainy:"ಮಳೆ",
+ cloudy:"ಮೋಡ ಕವಿದ", dry:"ಒಣ ಹವಾಮಾನ", humid:"ತೇವಾಂಶ", moderate:"ಸಾಮಾನ್ಯ",
+ land:"ಜಮೀನಿನ ವಿಸ್ತೀರ್ಣ", landUnit:"ಅಳತೆಯ ಘಟಕ", acres:"ಎಕರೆ", hectares:"ಹೆಕ್ಟೇರ್",
+ water:"ನೀರಿನ ಲಭ್ಯತೆ", selectWater:"ನೀರಿನ ಮಟ್ಟ ಆಯ್ಕೆಮಾಡಿ", low:"ಕಡಿಮೆ", medium:"ಮಧ್ಯಮ", high:"ಹೆಚ್ಚು",
+ irrigation:"ನೀರಾವರಿ ವಿಧಾನ", rainfed:"ಮಳೆ ಆಧಾರಿತ", borewell:"ಬೋರ್‌ವೆಲ್", canal:"ಕಾಲುವೆ",
+ drip:"ಹನಿ ನೀರಾವರಿ", sprinkler:"ಸಿಂಪಡಣೆ ನೀರಾವರಿ",
+ season:"ಬೆಳೆ ಋತು", kharif:"ಖಾರಿಫ್", rabi:"ರಬಿ", zaid:"ಝೈದ್ / ಬೇಸಿಗೆ", notSure:"ತಿಳಿದಿಲ್ಲ",
+ rainfall:"ಮಳೆಯ ಪ್ರಮಾಣ", suggestBest:"🌾 ಉತ್ತಮ ಬೆಳೆಗಳನ್ನು ಸೂಚಿಸಿ", recommended:"🌾 ಶಿಫಾರಸು ಮಾಡಿದ ಬೆಳೆಗಳು",
+ topCrops:"ನೀವು ನೀಡಿದ ಮಾಹಿತಿಯ ಆಧಾರದ ಮೇಲೆ ಉತ್ತಮ ಬೆಳೆಗಳು.",
+ disclaimer:"⚠️ ಈ ಬೆಳೆ ಸಲಹೆಗಳು ಶೈಕ್ಷಣಿಕ ಮತ್ತು ಯೋಜನಾ ಉದ್ದೇಶಗಳಿಗಾಗಿ ಮಾತ್ರ. ಸ್ಥಳೀಯ ಮಣ್ಣು, ಮಳೆ, ಕೀಟಗಳು ಮತ್ತು ಮಾರುಕಟ್ಟೆಯ ಪರಿಸ್ಥಿತಿಗಳಿಂದ ಬೆಳೆ ಸೂಕ್ತತೆ ಬದಲಾಗಬಹುದು. ಪ್ರಮುಖ ಕೃಷಿ ನಿರ್ಧಾರಗಳಿಗೆ ಸ್ಥಳೀಯ ಕೃಷಿ ತಜ್ಞರನ್ನು ಸಂಪರ್ಕಿಸಿ.",
+ history:"📋 ಹಿಂದಿನ ಬೆಳೆ ಸಲಹೆಗಳು", historyDesc:"ನಿಮ್ಮ ಹಿಂದಿನ ಹುಡುಕಾಟಗಳನ್ನು ಇಲ್ಲಿ ಉಳಿಸಲಾಗುತ್ತದೆ.",
+ noHistory:"ಇನ್ನೂ ಹಿಂದಿನ ಸಲಹೆಗಳಿಲ್ಲ.", open:"ತೆರೆಯಿರಿ",
+ guide:"📖 ಕೃಷಿ ಮಾರ್ಗದರ್ಶಿ", guideIntro:"ಸಂಪೂರ್ಣ ಕೃಷಿ ಮಾರ್ಗದರ್ಶಿಯನ್ನು ನೋಡಲು ಶಿಫಾರಸು ಮಾಡಿದ ಬೆಳೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+ profile:"👤 ಪ್ರೊಫೈಲ್", preferred:"ಆಯ್ಕೆ ಮಾಡಿದ ಭಾಷೆ:", changePassword:"ಪಾಸ್‌ವರ್ಡ್ ಬದಲಾಯಿಸಿ", logout:"ಲಾಗ್ ಔಟ್",
+ viewGuide:"📖 ಕೃಷಿ ಮಾರ್ಗದರ್ಶಿ ನೋಡಿ", match:"ಹೊಂದಾಣಿಕೆ", soilLabel:"ಮಣ್ಣು:", tempLabel:"ತಾಪಮಾನ:",
+ waterLabel:"ನೀರು:", seasonLabel:"ಋತು:", durationLabel:"ಅವಧಿ:",
+ howGrow:"ಬೆಳೆ ಬೆಳೆಯುವ ವಿಧಾನ", bestSeason:"ಉತ್ತಮ ಋತು:", guideDisclaimer:"⚠️ ಈ ಮಾರ್ಗದರ್ಶಿ ಶೈಕ್ಷಣಿಕ ಉದ್ದೇಶಗಳಿಗಾಗಿ ಮಾತ್ರ. ಸ್ಥಳೀಯ ಬೆಳೆ ತಳಿಗಳು ಮತ್ತು ಕೃಷಿ ಪರಿಸ್ಥಿತಿಗಳಿಗೆ ಅನುಗುಣವಾಗಿ ವಿಧಾನಗಳು ಬದಲಾಗಬಹುದು. ಸ್ಥಳೀಯ ಕೃಷಿ ಸಲಹೆಗಳನ್ನು ಅನುಸರಿಸಿ.",
+ landPrep:"ಭೂಮಿ ಸಿದ್ಧತೆ", landPrepDesc:"ಕಳೆ ಮತ್ತು ಹಳೆಯ ಬೆಳೆ ಅವಶೇಷಗಳನ್ನು ತೆಗೆದುಹಾಕಿ. ಬಿತ್ತನೆಗೂ ಮೊದಲು ಭೂಮಿಯನ್ನು ಚೆನ್ನಾಗಿ ಉಳುಮೆ ಮಾಡಿ ಸಮತಟ್ಟು ಮಾಡಿ.",
+ soilPrep:"ಮಣ್ಣಿನ ಸಿದ್ಧತೆ", soilPrepDesc:"ನೀರು ಸರಿಯಾಗಿ ಹರಿದುಹೋಗುವ ಮಣ್ಣನ್ನು ಸಿದ್ಧಪಡಿಸಿ. ಈ ಬೆಳೆ ಸೂಚಿಸಿದ ಮಣ್ಣಿನ ವಿಧಗಳಿಗೆ ಸೂಕ್ತವಾಗಿದೆ.",
+ seed:"ಬೀಜ ಆಯ್ಕೆ", seedDesc:"ವಿಶ್ವಾಸಾರ್ಹ ಮೂಲದಿಂದ ಆರೋಗ್ಯಕರ ಮತ್ತು ಉತ್ತಮ ಗುಣಮಟ್ಟದ ಬೀಜಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+ sowing:"ಬಿತ್ತನೆ", sowingDesc:"ಸ್ಥಳೀಯ ಶಿಫಾರಸು ಮಾಡಿದ ಸಮಯದಲ್ಲಿ ಬಿತ್ತನೆ ಮಾಡಿ. ಸಸ್ಯಗಳಿಗೆ ಸೂರ್ಯನ ಬೆಳಕು ಮತ್ತು ಪೋಷಕಾಂಶ ಸಿಗುವಂತೆ ಅಂತರ ಕಾಪಾಡಿ.",
+ irrigationStep:"ನೀರಾವರಿ", irrigationDesc:"ಬೆಳೆಗೆ ಅಗತ್ಯವಿರುವ ನೀರನ್ನು ಒದಗಿಸಿ. ನೀರು ನಿಲ್ಲದಂತೆ ನೋಡಿಕೊಳ್ಳಿ ಮತ್ತು ಮಣ್ಣಿನ ತೇವಾಂಶಕ್ಕೆ ಅನುಗುಣವಾಗಿ ನೀರು ಹಾಕಿ.",
+ nutrients:"ಪೋಷಕಾಂಶ ನಿರ್ವಹಣೆ", nutrientsDesc:"ಸೂಕ್ತವಾದಲ್ಲಿ ಕಾಂಪೋಸ್ಟ್ ಅಥವಾ ಚೆನ್ನಾಗಿ ಕೊಳೆತ ಸಾವಯವ ಗೊಬ್ಬರ ಬಳಸಿ. ಗೊಬ್ಬರದ ಪ್ರಮಾಣಕ್ಕೆ ಮಣ್ಣಿನ ಪರೀಕ್ಷೆ ಮಾಡಿ.",
+ weeds:"ಕಳೆ ನಿರ್ವಹಣೆ", weedsDesc:"ಹೊಲವನ್ನು ನಿಯಮಿತವಾಗಿ ಪರಿಶೀಲಿಸಿ, ವಿಶೇಷವಾಗಿ ಬೆಳೆಯ ಆರಂಭಿಕ ಹಂತದಲ್ಲಿ ಕಳೆ ತೆಗೆಯಿರಿ.",
+ pest:"ಕೀಟ ಮತ್ತು ರೋಗಗಳ ಪರಿಶೀಲನೆ", pestDesc:"ಎಲೆ, ಕಾಂಡ ಮತ್ತು ಬೇರುಗಳನ್ನು ಕಲೆಗಳು, ಕೀಟಗಳು ಅಥವಾ ಹಾನಿಗಾಗಿ ಪರಿಶೀಲಿಸಿ. ಸಮಸ್ಯೆ ಕಂಡುಬಂದರೆ ಕೃಷಿ ತಜ್ಞರ ಸಲಹೆ ಪಡೆಯಿರಿ.",
+ maintenance:"ಬೆಳೆ ನಿರ್ವಹಣೆ", maintenanceDesc:"ನೀರಾವರಿ, ಹೊಲದ ಸ್ವಚ್ಛತೆ ಮತ್ತು ಗಿಡಗಳ ಅಂತರವನ್ನು ಸರಿಯಾಗಿ ನಿರ್ವಹಿಸಿ.",
+ harvesting:"ಕೊಯ್ಲು", harvestingDesc:"ಬೆಳೆ ಸಂಪೂರ್ಣ ಪಕ್ವವಾದಾಗ ಸ್ಥಳೀಯ ಪರಿಸ್ಥಿತಿಗೆ ಅನುಗುಣವಾಗಿ ಕೊಯ್ಲು ಮಾಡಿ.",
+ storage:"ಸಂಗ್ರಹಣೆ", storageDesc:"ಕೊಯ್ಲು ಮಾಡಿದ ಉತ್ಪನ್ನವನ್ನು ಒಣಗಿಸಿ, ತೇವಾಂಶ ಮತ್ತು ಕೀಟಗಳಿಂದ ರಕ್ಷಿತವಾದ ಸ್ವಚ್ಛ ಸ್ಥಳದಲ್ಲಿ ಸಂಗ್ರಹಿಸಿ.",
+ alertFill:"ದಯವಿಟ್ಟು ಎಲ್ಲಾ ಮುಖ್ಯ ಕೃಷಿ ವಿವರಗಳನ್ನು ಭರ್ತಿ ಮಾಡಿ.", alertInvalid:"ತಪ್ಪಾದ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್.",
+ alertName:"ರೈತರ ಹೆಸರು ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ.", alertAccount:"ಈ ಖಾತೆ ಈಗಾಗಲೇ ಇದೆ.",
+ alertCreated:"ಖಾತೆ ಯಶಸ್ವಿಯಾಗಿ ರಚಿಸಲಾಗಿದೆ. ದಯವಿಟ್ಟು ಲಾಗಿನ್ ಮಾಡಿ.", alertNotFound:"ಖಾತೆ ಕಂಡುಬಂದಿಲ್ಲ.",
+ alertPassword:"ಪಾಸ್‌ವರ್ಡ್ ಯಶಸ್ವಿಯಾಗಿ ಬದಲಾಯಿಸಲಾಗಿದೆ.", alertWrongPassword:"ಪ್ರಸ್ತುತ ಪಾಸ್‌ವರ್ಡ್ ತಪ್ಪಾಗಿದೆ.",
+ alertAll:"ದಯವಿಟ್ಟು ಎಲ್ಲಾ ವಿವರಗಳನ್ನು ಭರ್ತಿ ಮಾಡಿ.", alertMobile:"ಸರಿಯಾದ 10 ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ.",
+ alertPassLength:"ಪಾಸ್‌ವರ್ಡ್ ಕನಿಷ್ಠ 4 ಅಕ್ಷರಗಳಿರಬೇಕು.", alertPassMatch:"ಪಾಸ್‌ವರ್ಡ್‌ಗಳು ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ.",
+ promptMobile:"ನೋಂದಾಯಿತ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ:", promptNewPass:"ಹೊಸ ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ:",
+ promptOldPass:"ಪ್ರಸ್ತುತ ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ:", rank:"ಸ್ಥಾನ"
+},
+hi: {
+ appTitle:"फसल सुझाव प्रणाली", subtitle:"स्मार्ट खेती यहाँ से शुरू होती है",
+ farmer:"किसान का नाम", mobile:"मोबाइल नंबर", password:"पासवर्ड",
+ login:"लॉगिन", create:"खाता बनाएं", forgot:"पासवर्ड भूल गए?",
+ language:"भाषा", show:"दिखाएं", hide:"छिपाएं",
+ regTitle:"खाता बनाएं", regSubtitle:"अपनी किसान प्रोफ़ाइल बनाएं",
+ fullName:"पूरा नाम", confirmPassword:"पासवर्ड की पुष्टि करें", backLogin:"← लॉगिन पर वापस जाएं",
+ welcome:"स्वागत है", hero:"अपने खेत की जानकारी दें और अपनी जमीन के लिए उपयुक्त फसल सुझाव प्राप्त करें।",
+ findCrop:"उपयुक्त फसल खोजें", supported:"उपलब्ध फसलें", previous:"पिछले सुझाव", languages:"भाषाएं",
+ farmInfo:"🌱 खेत की जानकारी दर्ज करें", farmDesc:"उपयुक्त फसलें खोजने के लिए नीचे विवरण भरें।",
+ state:"राज्य", district:"जिला / क्षेत्र", temperature:"तापमान (°C)", soil:"मिट्टी का प्रकार",
+ selectSoil:"मिट्टी चुनें", blackSoil:"काली मिट्टी", redSoil:"लाल मिट्टी", sandySoil:"रेतीली मिट्टी",
+ loamySoil:"दोमट मिट्टी", claySoil:"चिकनी मिट्टी", alluvialSoil:"जलोढ़ मिट्टी",
+ weather:"मौसम / जलवायु", selectWeather:"मौसम चुनें", sunny:"धूप", rainy:"बारिश",
+ cloudy:"बादल", dry:"शुष्क", humid:"नम", moderate:"सामान्य",
+ land:"भूमि का क्षेत्रफल", landUnit:"भूमि की इकाई", acres:"एकड़", hectares:"हेक्टेयर",
+ water:"पानी की उपलब्धता", selectWater:"पानी का स्तर चुनें", low:"कम", medium:"मध्यम", high:"अधिक",
+ irrigation:"सिंचाई का तरीका", rainfed:"वर्षा आधारित", borewell:"बोरवेल", canal:"नहर",
+ drip:"ड्रिप सिंचाई", sprinkler:"फव्वारा सिंचाई",
+ season:"फसल का मौसम", kharif:"खरीफ", rabi:"रबी", zaid:"जायद / गर्मी", notSure:"पता नहीं",
+ rainfall:"वर्षा", suggestBest:"🌾 सबसे अच्छी फसल सुझाएं", recommended:"🌾 सुझाई गई फसलें",
+ topCrops:"आपके द्वारा दी गई जानकारी के आधार पर सबसे उपयुक्त फसलें।",
+ disclaimer:"⚠️ फसल सुझाव केवल शैक्षिक और परियोजना उद्देश्यों के लिए हैं। स्थानीय मिट्टी, वर्षा, कीट और बाजार की स्थिति के अनुसार उपयुक्तता बदल सकती है। महत्वपूर्ण निर्णयों के लिए स्थानीय कृषि विशेषज्ञ से सलाह लें।",
+ history:"📋 पिछले फसल सुझाव", historyDesc:"आपकी पिछली खोज यहां सहेजी जाती हैं।",
+ noHistory:"अभी तक कोई पिछला सुझाव नहीं है।", open:"खोलें",
+ guide:"📖 खेती मार्गदर्शिका", guideIntro:"पूरी खेती मार्गदर्शिका देखने के लिए सुझाई गई फसल चुनें।",
+ profile:"👤 प्रोफ़ाइल", preferred:"पसंदीदा भाषा:", changePassword:"पासवर्ड बदलें", logout:"लॉग आउट",
+ viewGuide:"📖 खेती की जानकारी देखें", match:"मिलान", soilLabel:"मिट्टी:", tempLabel:"तापमान:",
+ waterLabel:"पानी:", seasonLabel:"मौसम:", durationLabel:"अवधि:",
+ howGrow:"फसल कैसे उगाएं", bestSeason:"सबसे अच्छा मौसम:", guideDisclaimer:"⚠️ यह मार्गदर्शिका केवल शैक्षिक उद्देश्यों के लिए है। स्थानीय किस्मों और खेती की परिस्थितियों के अनुसार तरीके बदल सकते हैं। स्थानीय कृषि सलाह का पालन करें।",
+ landPrep:"भूमि की तैयारी", landPrepDesc:"खरपतवार और पुराने फसल अवशेष हटाएं। बुवाई से पहले खेत की अच्छी तरह जुताई और समतलीकरण करें।",
+ soilPrep:"मिट्टी की तैयारी", soilPrepDesc:"अच्छी जल निकासी वाली मिट्टी तैयार करें। यह फसल बताई गई मिट्टी के प्रकारों के लिए उपयुक्त है।",
+ seed:"बीज का चयन", seedDesc:"विश्वसनीय स्रोत से स्वस्थ और अच्छी गुणवत्ता वाले बीज चुनें।",
+ sowing:"बुवाई", sowingDesc:"स्थानीय अनुशंसित समय पर बुवाई करें। पौधों के बीच उचित दूरी रखें।",
+ irrigationStep:"सिंचाई", irrigationDesc:"फसल की पानी की आवश्यकता के अनुसार सिंचाई करें। खेत में पानी जमा न होने दें।",
+ nutrients:"पोषक तत्व प्रबंधन", nutrientsDesc:"उपयुक्त होने पर कम्पोस्ट या अच्छी तरह सड़ी जैविक खाद का उपयोग करें। खाद की सही मात्रा के लिए मिट्टी की जांच कराएं।",
+ weeds:"खरपतवार प्रबंधन", weedsDesc:"खेत की नियमित जांच करें और शुरुआती अवस्था में खरपतवार हटाएं।",
+ pest:"कीट और रोग की निगरानी", pestDesc:"पत्तियों, तनों और जड़ों को कीट या नुकसान के लिए जांचें। गंभीर समस्या पर कृषि विशेषज्ञ से सलाह लें।",
+ maintenance:"फसल की देखभाल", maintenanceDesc:"सिंचाई, खेत की सफाई और पौधों की दूरी का ध्यान रखें।",
+ harvesting:"कटाई", harvestingDesc:"फसल पकने पर स्थानीय परिस्थितियों के अनुसार कटाई करें।",
+ storage:"भंडारण", storageDesc:"उपज को अच्छी तरह सुखाकर साफ, सूखी और हवादार जगह पर रखें।",
+ alertFill:"कृपया खेती की सभी जरूरी जानकारी भरें।", alertInvalid:"गलत मोबाइल नंबर या पासवर्ड।",
+ alertName:"किसान का नाम मेल नहीं खाता।", alertAccount:"खाता पहले से मौजूद है।",
+ alertCreated:"खाता सफलतापूर्वक बन गया। कृपया लॉगिन करें।", alertNotFound:"खाता नहीं मिला।",
+ alertPassword:"पासवर्ड सफलतापूर्वक बदल दिया गया।", alertWrongPassword:"वर्तमान पासवर्ड गलत है।",
+ alertAll:"कृपया सभी फ़ील्ड भरें।", alertMobile:"सही 10 अंकों का मोबाइल नंबर दर्ज करें।",
+ alertPassLength:"पासवर्ड कम से कम 4 अक्षरों का होना चाहिए।", alertPassMatch:"पासवर्ड मेल नहीं खाते।",
+ promptMobile:"पंजीकृत मोबाइल नंबर दर्ज करें:", promptNewPass:"नया पासवर्ड दर्ज करें:",
+ promptOldPass:"वर्तमान पासवर्ड दर्ज करें:", rank:"स्थान"
+},
+ta: {
+ appTitle:"பயிர் பரிந்துரை அமைப்பு", subtitle:"சிறந்த விவசாயம் இங்கே தொடங்குகிறது",
+ farmer:"விவசாயியின் பெயர்", mobile:"கைபேசி எண்", password:"கடவுச்சொல்",
+ login:"உள்நுழை", create:"கணக்கை உருவாக்கு", forgot:"கடவுச்சொல் மறந்துவிட்டதா?",
+ language:"மொழி", show:"காட்டு", hide:"மறை",
+ regTitle:"கணக்கை உருவாக்கு", regSubtitle:"உங்கள் விவசாயி சுயவிவரத்தை உருவாக்கவும்",
+ fullName:"முழுப் பெயர்", confirmPassword:"கடவுச்சொல்லை உறுதிப்படுத்தவும்", backLogin:"← உள்நுழைவுக்குத் திரும்பு",
+ welcome:"வரவேற்கிறோம்", hero:"உங்கள் நிலத்தின் விவரங்களை அளித்து பொருத்தமான பயிர் பரிந்துரைகளைப் பெறுங்கள்.",
+ findCrop:"பொருத்தமான பயிரைக் கண்டறி", supported:"ஆதரிக்கப்படும் பயிர்கள்", previous:"முந்தைய பரிந்துரைகள்", languages:"மொழிகள்",
+ farmInfo:"🌱 விவசாய விவரங்களை உள்ளிடவும்", farmDesc:"பொருத்தமான பயிர்களைக் கண்டறிய கீழே உள்ள விவரங்களை நிரப்பவும்.",
+ state:"மாநிலம்", district:"மாவட்டம் / பகுதி", temperature:"வெப்பநிலை (°C)", soil:"மண் வகை",
+ selectSoil:"மண்ணைத் தேர்ந்தெடுக்கவும்", blackSoil:"கரிசல் மண்", redSoil:"செம்மண்", sandySoil:"மணல் மண்",
+ loamySoil:"வண்டல் கலந்த மண்", claySoil:"களிமண்", alluvialSoil:"ஆற்றுப்படிவு மண்",
+ weather:"வானிலை / காலநிலை", selectWeather:"வானிலையைத் தேர்ந்தெடுக்கவும்", sunny:"வெயில்", rainy:"மழை",
+ cloudy:"மேகமூட்டம்", dry:"வறண்ட", humid:"ஈரப்பதம்", moderate:"மிதமான",
+ land:"நிலப்பரப்பு", landUnit:"நில அளவு அலகு", acres:"ஏக்கர்", hectares:"ஹெக்டேர்",
+ water:"நீர் கிடைக்கும் அளவு", selectWater:"நீர் அளவைத் தேர்ந்தெடுக்கவும்", low:"குறைவு", medium:"மிதமான", high:"அதிகம்",
+ irrigation:"நீர்ப்பாசன முறை", rainfed:"மழை சார்ந்த", borewell:"ஆழ்துளைக் கிணறு", canal:"கால்வாய்",
+ drip:"சொட்டு நீர்ப்பாசனம்", sprinkler:"தெளிப்பு நீர்ப்பாசனம்",
+ season:"பருவம்", kharif:"காரிஃப்", rabi:"ரபி", zaid:"ஜைத் / கோடை", notSure:"தெரியவில்லை",
+ rainfall:"மழைப்பொழிவு", suggestBest:"🌾 சிறந்த பயிர்களைப் பரிந்துரைக்கவும்", recommended:"🌾 பரிந்துரைக்கப்பட்ட பயிர்கள்",
+ topCrops:"நீங்கள் உள்ளிட்ட விவரங்களின் அடிப்படையில் சிறந்த பயிர்கள்.",
+ disclaimer:"⚠️ இந்தப் பயிர் பரிந்துரைகள் கல்வி மற்றும் திட்ட நோக்கங்களுக்காக மட்டுமே. உள்ளூர் மண், மழை, பூச்சிகள் மற்றும் சந்தை நிலைமைகளால் பயிர் பொருத்தம் மாறலாம். முக்கிய முடிவுகளுக்கு உள்ளூர் வேளாண் நிபுணரை அணுகவும்.",
+ history:"📋 முந்தைய பயிர் பரிந்துரைகள்", historyDesc:"உங்கள் முந்தைய தேடல்கள் இங்கே சேமிக்கப்படும்.",
+ noHistory:"முந்தைய பரிந்துரைகள் எதுவும் இல்லை.", open:"திற",
+ guide:"📖 விவசாய வழிகாட்டி", guideIntro:"முழுமையான பயிர் வழிகாட்டியைப் பார்க்க பரிந்துரைக்கப்பட்ட பயிரைத் தேர்ந்தெடுக்கவும்.",
+ profile:"👤 சுயவிவரம்", preferred:"விருப்பமான மொழி:", changePassword:"கடவுச்சொல்லை மாற்று", logout:"வெளியேறு",
+ viewGuide:"📖 பயிர் வழிகாட்டியைப் பார்க்க", match:"பொருத்தம்", soilLabel:"மண்:", tempLabel:"வெப்பநிலை:",
+ waterLabel:"நீர்:", seasonLabel:"பருவம்:", durationLabel:"காலம்:",
+ howGrow:"பயிரை வளர்ப்பது எப்படி", bestSeason:"சிறந்த பருவம்:", guideDisclaimer:"⚠️ இந்த வழிகாட்டி கல்வி நோக்கங்களுக்காக மட்டுமே. உள்ளூர் பயிர் வகைகள் மற்றும் நிலைமைகளுக்கு ஏற்ப நடைமுறைகள் மாறலாம். உள்ளூர் வேளாண் ஆலோசனைகளைப் பின்பற்றவும்.",
+ landPrep:"நிலத்தைத் தயார் செய்தல்", landPrepDesc:"களைகள் மற்றும் பழைய பயிர் கழிவுகளை அகற்றவும். விதைப்பதற்கு முன் நிலத்தை உழுது சமப்படுத்தவும்.",
+ soilPrep:"மண் தயாரிப்பு", soilPrepDesc:"நீர் நன்றாக வெளியேறும் மண்ணைத் தயார் செய்யவும். இந்தப் பயிர் குறிப்பிடப்பட்ட மண் வகைகளுக்கு ஏற்றது.",
+ seed:"விதைத் தேர்வு", seedDesc:"நம்பகமான இடத்திலிருந்து ஆரோக்கியமான தரமான விதைகளைத் தேர்ந்தெடுக்கவும்.",
+ sowing:"விதைத்தல்", sowingDesc:"உள்ளூர் பரிந்துரைக்கப்பட்ட நேரத்தில் விதைக்கவும். செடிகளுக்கு போதுமான இடைவெளி விடவும்.",
+ irrigationStep:"நீர்ப்பாசனம்", irrigationDesc:"பயிரின் நீர் தேவைக்கேற்ப பாசனம் செய்யவும். வயலில் நீர் தேங்க விடாதீர்கள்.",
+ nutrients:"ஊட்டச்சத்து மேலாண்மை", nutrientsDesc:"தேவையான இடங்களில் உரம் அல்லது நன்கு மக்கிய இயற்கை உரத்தைப் பயன்படுத்தவும். மண் பரிசோதனை செய்து உரமிடவும்.",
+ weeds:"களை மேலாண்மை", weedsDesc:"வயலைத் தொடர்ந்து கண்காணித்து ஆரம்ப வளர்ச்சி நிலையில் களைகளை அகற்றவும்.",
+ pest:"பூச்சி மற்றும் நோய் கண்காணிப்பு", pestDesc:"இலை, தண்டு, வேர்களில் பூச்சி அல்லது சேதம் உள்ளதா எனப் பார்க்கவும். கடுமையான பாதிப்புக்கு நிபுணரை அணுகவும்.",
+ maintenance:"பயிர் பராமரிப்பு", maintenanceDesc:"நீர்ப்பாசனம், வயல் தூய்மை மற்றும் செடி இடைவெளியைப் பராமரிக்கவும்.",
+ harvesting:"அறுவடை", harvestingDesc:"பயிர் நன்கு成熟மானதும் உள்ளூர் நிலைமைக்கேற்ப அறுவடை செய்யவும்.",
+ storage:"சேமிப்பு", storageDesc:"விளைபொருளை உலர்த்தி, சுத்தமான உலர்ந்த காற்றோட்டமான இடத்தில் சேமிக்கவும்.",
+ alertFill:"அனைத்து முக்கிய விவசாய விவரங்களையும் நிரப்பவும்.", alertInvalid:"தவறான கைபேசி எண் அல்லது கடவுச்சொல்.",
+ alertName:"விவசாயியின் பெயர் பொருந்தவில்லை.", alertAccount:"கணக்கு ஏற்கனவே உள்ளது.",
+ alertCreated:"கணக்கு வெற்றிகரமாக உருவாக்கப்பட்டது. உள்நுழையவும்.", alertNotFound:"கணக்கு கிடைக்கவில்லை.",
+ alertPassword:"கடவுச்சொல் வெற்றிகரமாக மாற்றப்பட்டது.", alertWrongPassword:"தற்போதைய கடவுச்சொல் தவறானது.",
+ alertAll:"அனைத்து புலங்களையும் நிரப்பவும்.", alertMobile:"சரியான 10 இலக்க கைபேசி எண்ணை உள்ளிடவும்.",
+ alertPassLength:"கடவுச்சொல்லில் குறைந்தது 4 எழுத்துகள் இருக்க வேண்டும்.", alertPassMatch:"கடவுச்சொற்கள் பொருந்தவில்லை.",
+ promptMobile:"பதிவு செய்த கைபேசி எண்ணை உள்ளிடவும்:", promptNewPass:"புதிய கடவுச்சொல்லை உள்ளிடவும்:",
+ promptOldPass:"தற்போதைய கடவுச்சொல்லை உள்ளிடவும்:", rank:"தரவரிசை"
+},
+te: {
+ appTitle:"పంట సూచన వ్యవస్థ", subtitle:"స్మార్ట్ వ్యవసాయం ఇక్కడ ప్రారంభమవుతుంది",
+ farmer:"రైతు పేరు", mobile:"మొబైల్ నంబర్", password:"పాస్‌వర్డ్",
+ login:"లాగిన్", create:"ఖాతా సృష్టించండి", forgot:"పాస్‌వర్డ్ మర్చిపోయారా?",
+ language:"భాష", show:"చూపించు", hide:"దాచు",
+ regTitle:"ఖాతా సృష్టించండి", regSubtitle:"మీ రైతు ప్రొఫైల్‌ను సృష్టించండి",
+ fullName:"పూర్తి పేరు", confirmPassword:"పాస్‌వర్డ్ నిర్ధారించండి", backLogin:"← లాగిన్‌కు తిరిగి వెళ్ళండి",
+ welcome:"స్వాగతం", hero:"మీ పొలం వివరాలను నమోదు చేసి మీ భూమికి తగిన పంట సూచనలను పొందండి.",
+ findCrop:"తగిన పంటను కనుగొనండి", supported:"అందుబాటులో ఉన్న పంటలు", previous:"మునుపటి సూచనలు", languages:"భాషలు",
+ farmInfo:"🌱 వ్యవసాయ వివరాలను నమోదు చేయండి", farmDesc:"తగిన పంటలను కనుగొనడానికి దిగువ వివరాలను పూరించండి.",
+ state:"రాష్ట్రం", district:"జిల్లా / ప్రాంతం", temperature:"ఉష్ణోగ్రత (°C)", soil:"నేల రకం",
+ selectSoil:"నేలను ఎంచుకోండి", blackSoil:"నల్ల నేల", redSoil:"ఎర్ర నేల", sandySoil:"ఇసుక నేల",
+ loamySoil:"లోమీ నేల", claySoil:"బంకమట్టి", alluvialSoil:"ఒండ్రు నేల",
+ weather:"వాతావరణం / శీతోష్ణస్థితి", selectWeather:"వాతావరణాన్ని ఎంచుకోండి", sunny:"ఎండ", rainy:"వర్షం",
+ cloudy:"మేఘావృతం", dry:"పొడి", humid:"తేమ", moderate:"మితమైన",
+ land:"భూమి విస్తీర్ణం", landUnit:"భూమి కొలత", acres:"ఎకరాలు", hectares:"హెక్టార్లు",
+ water:"నీటి లభ్యత", selectWater:"నీటి స్థాయిని ఎంచుకోండి", low:"తక్కువ", medium:"మధ్యస్థం", high:"ఎక్కువ",
+ irrigation:"నీటిపారుదల విధానం", rainfed:"వర్షాధారం", borewell:"బోర్‌వెల్", canal:"కాలువ",
+ drip:"బిందు సేద్యం", sprinkler:"తుంపర సేద్యం",
+ season:"పంట కాలం", kharif:"ఖరీఫ్", rabi:"రబీ", zaid:"జైద్ / వేసవి", notSure:"తెలియదు",
+ rainfall:"వర్షపాతం", suggestBest:"🌾 ఉత్తమ పంటలను సూచించండి", recommended:"🌾 సిఫార్సు చేసిన పంటలు",
+ topCrops:"మీరు నమోదు చేసిన వివరాల ఆధారంగా ఉత్తమ పంటలు.",
+ disclaimer:"⚠️ ఈ పంట సూచనలు విద్యా మరియు ప్రాజెక్ట్ ప్రయోజనాల కోసం మాత్రమే. స్థానిక నేల, వర్షపాతం, పురుగులు మరియు మార్కెట్ పరిస్థితుల వల్ల పంట అనుకూలత మారవచ్చు. ముఖ్యమైన నిర్ణయాలకు స్థానిక వ్యవసాయ నిపుణుడిని సంప్రదించండి.",
+ history:"📋 గత పంట సూచనలు", historyDesc:"మీ గత శోధనలు ఇక్కడ భద్రపరచబడతాయి.",
+ noHistory:"ఇంకా గత సూచనలు లేవు.", open:"తెరవండి",
+ guide:"📖 వ్యవసాయ మార్గదర్శిని", guideIntro:"పూర్తి సాగు మార్గదర్శిని చూడటానికి సూచించిన పంటను ఎంచుకోండి.",
+ profile:"👤 ప్రొఫైల్", preferred:"ఎంచుకున్న భాష:", changePassword:"పాస్‌వర్డ్ మార్చండి", logout:"లాగ్ అవుట్",
+ viewGuide:"📖 సాగు మార్గదర్శిని చూడండి", match:"సరిపోలిక", soilLabel:"నేల:", tempLabel:"ఉష్ణోగ్రత:",
+ waterLabel:"నీరు:", seasonLabel:"కాలం:", durationLabel:"వ్యవధి:",
+ howGrow:"పంటను ఎలా పండించాలి", bestSeason:"ఉత్తమ కాలం:", guideDisclaimer:"⚠️ ఈ మార్గదర్శిని విద్యా ప్రయోజనాల కోసం మాత్రమే. స్థానిక పంట రకాలు మరియు పరిస్థితుల ఆధారంగా పద్ధతులు మారవచ్చు. స్థానిక వ్యవసాయ సలహాలను అనుసరించండి.",
+ landPrep:"భూమి తయారీ", landPrepDesc:"కలుపు మొక్కలు మరియు పాత పంట అవశేషాలను తొలగించండి. విత్తే ముందు భూమిని దున్ని చదును చేయండి.",
+ soilPrep:"నేల తయారీ", soilPrepDesc:"నీరు సులభంగా బయటకు వెళ్లే నేలను సిద్ధం చేయండి. ఈ పంట పేర్కొన్న నేల రకాలకు అనుకూలంగా ఉంటుంది.",
+ seed:"విత్తనాల ఎంపిక", seedDesc:"నమ్మకమైన వనరు నుండి ఆరోగ్యకరమైన నాణ్యమైన విత్తనాలను ఎంచుకోండి.",
+ sowing:"విత్తడం", sowingDesc:"స్థానికంగా సిఫార్సు చేసిన సమయంలో విత్తండి. మొక్కలకు తగినంత దూరం ఉంచండి.",
+ irrigationStep:"నీటిపారుదల", irrigationDesc:"పంట నీటి అవసరానికి అనుగుణంగా నీరు పెట్టండి. పొలంలో నీరు నిల్వ ఉండకుండా చూడండి.",
+ nutrients:"పోషకాల నిర్వహణ", nutrientsDesc:"అవసరమైన చోట కంపోస్ట్ లేదా బాగా కుళ్లిన సేంద్రియ ఎరువును వాడండి. సరైన మోతాదుకు నేల పరీక్ష చేయించండి.",
+ weeds:"కలుపు నిర్వహణ", weedsDesc:"పొలాన్ని క్రమం తప్పకుండా పరిశీలించి ప్రారంభ దశలో కలుపును తొలగించండి.",
+ pest:"తెగుళ్లు మరియు వ్యాధుల పరిశీలన", pestDesc:"ఆకులు, కాండం, వేర్లపై పురుగులు లేదా నష్టం ఉందో చూడండి. తీవ్రమైన సమస్యలకు నిపుణుల సలహా తీసుకోండి.",
+ maintenance:"పంట సంరక్షణ", maintenanceDesc:"నీటిపారుదల, పొలం శుభ్రత మరియు మొక్కల మధ్య దూరాన్ని నిర్వహించండి.",
+ harvesting:"కోత", harvestingDesc:"పంట పూర్తిగా పక్వానికి వచ్చినప్పుడు స్థానిక పరిస్థితులకు అనుగుణంగా కోయండి.",
+ storage:"నిల్వ", storageDesc:"పంటను బాగా ఆరబెట్టి శుభ్రమైన, పొడి, గాలి ప్రసరించే ప్రదేశంలో నిల్వ చేయండి.",
+ alertFill:"దయచేసి ముఖ్యమైన వ్యవసాయ వివరాలన్నీ నమోదు చేయండి.", alertInvalid:"చెల్లని మొబైల్ నంబర్ లేదా పాస్‌వర్డ్.",
+ alertName:"రైతు పేరు సరిపోలలేదు.", alertAccount:"ఖాతా ఇప్పటికే ఉంది.",
+ alertCreated:"ఖాతా విజయవంతంగా సృష్టించబడింది. దయచేసి లాగిన్ చేయండి.", alertNotFound:"ఖాతా కనుగొనబడలేదు.",
+ alertPassword:"పాస్‌వర్డ్ విజయవంతంగా మార్చబడింది.", alertWrongPassword:"ప్రస్తుత పాస్‌వర్డ్ తప్పు.",
+ alertAll:"దయచేసి అన్ని వివరాలను పూరించండి.", alertMobile:"సరైన 10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి.",
+ alertPassLength:"పాస్‌వర్డ్‌లో కనీసం 4 అక్షరాలు ఉండాలి.", alertPassMatch:"పాస్‌వర్డ్‌లు సరిపోలలేదు.",
+ promptMobile:"నమోదు చేసిన మొబైల్ నంబర్ నమోదు చేయండి:", promptNewPass:"కొత్త పాస్‌వర్డ్ నమోదు చేయండి:",
+ promptOldPass:"ప్రస్తుత పాస్‌వర్డ్ నమోదు చేయండి:", rank:"స్థానం"
+}
+};
+
+const cropNamesI18n = {
+ kn:{"Rice":"ಅಕ್ಕಿ","Ragi":"ರಾಗಿ","Jowar":"ಜೋಳ","Maize":"ಮೆಕ್ಕೆಜೋಳ","Cotton":"ಹತ್ತಿ","Groundnut":"ಕಡಲೆಕಾಯಿ","Sugarcane":"ಕಬ್ಬು","Wheat":"ಗೋಧಿ","Tomato":"ಟೊಮೆಟೊ","Onion":"ಈರುಳ್ಳಿ","Chilli":"ಮೆಣಸಿನಕಾಯಿ","Potato":"ಆಲೂಗಡ್ಡೆ","Sunflower":"ಸೂರ್ಯಕಾಂತಿ","Soybean":"ಸೋಯಾಬೀನ್","Tur / Pigeon Pea":"ತೊಗರಿ","Green Gram":"ಹೆಸರುಕಾಳು"},
+ hi:{"Rice":"चावल","Ragi":"रागी","Jowar":"ज्वार","Maize":"मक्का","Cotton":"कपास","Groundnut":"मूंगफली","Sugarcane":"गन्ना","Wheat":"गेहूं","Tomato":"टमाटर","Onion":"प्याज","Chilli":"मिर्च","Potato":"आलू","Sunflower":"सूरजमुखी","Soybean":"सोयाबीन","Tur / Pigeon Pea":"अरहर","Green Gram":"मूंग"},
+ ta:{"Rice":"நெல்","Ragi":"கேழ்வரகு","Jowar":"சோளம்","Maize":"மக்காச்சோளம்","Cotton":"பருத்தி","Groundnut":"நிலக்கடலை","Sugarcane":"கரும்பு","Wheat":"கோதுமை","Tomato":"தக்காளி","Onion":"வெங்காயம்","Chilli":"மிளகாய்","Potato":"உருளைக்கிழங்கு","Sunflower":"சூரியகாந்தி","Soybean":"சோயாபீன்","Tur / Pigeon Pea":"துவரை","Green Gram":"பச்சைப்பயறு"},
+ te:{"Rice":"వరి","Ragi":"రాగి","Jowar":"జొన్న","Maize":"మొక్కజొన్న","Cotton":"పత్తి","Groundnut":"వేరుశెనగ","Sugarcane":"చెరకు","Wheat":"గోధుమ","Tomato":"టమాటా","Onion":"ఉల్లిపాయ","Chilli":"మిరపకాయ","Potato":"బంగాళాదుంప","Sunflower":"పొద్దుతిరుగుడు","Soybean":"సోయాబీన్","Tur / Pigeon Pea":"కందిపప్పు","Green Gram":"పెసలు"}
+};
+
+const optionTranslations = {
+ "Black Soil":"blackSoil","Red Soil":"redSoil","Sandy Soil":"sandySoil","Loamy Soil":"loamySoil","Clay Soil":"claySoil","Alluvial Soil":"alluvialSoil",
+ "Sunny":"sunny","Rainy":"rainy","Cloudy":"cloudy","Dry":"dry","Humid":"humid","Moderate":"moderate",
+ "Low":"low","Medium":"medium","High":"high","Acres":"acres","Hectares":"hectares",
+ "Rain-fed":"rainfed","Borewell":"borewell","Canal":"canal","Drip Irrigation":"drip","Sprinkler Irrigation":"sprinkler",
+ "Kharif":"kharif","Rabi":"rabi","Zaid / Summer":"zaid","Not Sure":"notSure"
+};
+
+function tr(key){ return (fullTranslations[currentLanguage] || fullTranslations.en)[key] || fullTranslations.en[key] || key; }
+function cropName(name){ return (cropNamesI18n[currentLanguage] || {})[name] || name; }
+function translatedValue(value){
+ const key=optionTranslations[value];
+ return key ? tr(key) : value;
+}
+function setText(id,key){ const el=document.getElementById(id); if(el) el.textContent=tr(key); }
+function setPlaceholder(id,text){ const el=document.getElementById(id); if(el) el.placeholder=text; }
+
+function translateSelect(id, placeholderKey){
+ const el=document.getElementById(id); if(!el) return;
+ [...el.options].forEach(opt=>{
+   // Keep the original English option value for the crop-matching algorithm.
+   if(!opt.dataset.originalValue) opt.dataset.originalValue = opt.value || opt.textContent;
+   const original = opt.dataset.originalValue;
+   opt.value = original;
+   if(!original && placeholderKey) opt.textContent=tr(placeholderKey);
+   else opt.textContent=translatedValue(original);
+ });
+}
+
+function changeLanguage(lang){
+ if(!fullTranslations[lang]) lang="en";
+ currentLanguage=lang;
+ localStorage.setItem("cropLanguage",lang);
+ const loginLang=document.getElementById("loginLanguage");
+ const appLang=document.getElementById("appLanguage");
+ if(loginLang) loginLang.value=lang;
+ if(appLang) appLang.value=lang;
+
+ setText("loginTitle","appTitle");
+ setText("loginSubtitle","subtitle");
+ setText("loginNameLabel","farmer");
+ setText("loginMobileLabel","mobile");
+ setText("loginPasswordLabel","password");
+ setText("loginButton","login");
+ setText("createButton","create");
+ setText("forgotButton","forgot");
+ setText("findCropText","findCrop");
+ setText("farmInfoTitle","farmInfo");
+
+ const loginLabel=document.querySelector("#loginPage label:nth-of-type(4)");
+ if(loginLabel) loginLabel.textContent=tr("language");
+ const reg=document.getElementById("registerPage");
+ if(reg){
+   const h=reg.querySelector("h1"); if(h) h.textContent=tr("regTitle");
+   const sub=reg.querySelector(".subtitle"); if(sub) sub.textContent=tr("regSubtitle");
+   const labels=reg.querySelectorAll("label");
+   ["fullName","mobile","password","confirmPassword"].forEach((k,i)=>{if(labels[i]) labels[i].textContent=tr(k);});
+   const btns=reg.querySelectorAll("button");
+   if(btns[0]) btns[0].textContent=tr("create");
+   if(btns[1]) btns[1].textContent=tr("backLogin");
+   setPlaceholder("regName",tr("fullName"));
+   setPlaceholder("regMobile",tr("mobile"));
+   setPlaceholder("regPassword",tr("password"));
+   setPlaceholder("regConfirm",tr("confirmPassword"));
+ }
+
+ const brand=document.querySelector(".brand span:last-child");
+ if(brand) brand.textContent=tr("appTitle");
+ const hero=document.querySelector(".hero h1");
+ if(hero){ const name=document.getElementById("welcomeName"); hero.innerHTML=tr("welcome")+', <span id="welcomeName">'+(name?name.textContent:"Farmer")+'</span> 👋'; }
+ const heroText=document.getElementById("heroText"); if(heroText) heroText.textContent=tr("hero");
+ const statLabels=document.querySelectorAll(".stats-grid .muted");
+ if(statLabels[0]) statLabels[0].textContent=tr("supported");
+ if(statLabels[1]) statLabels[1].textContent=tr("previous");
+ if(statLabels[2]) statLabels[2].textContent=tr("languages");
+
+ const suggest=document.getElementById("suggestPage");
+ if(suggest){
+   const p=suggest.querySelector(":scope > .muted"); if(p) p.textContent=tr("farmDesc");
+   const labels=suggest.querySelectorAll(".form-group label");
+   const keys=["state","district","temperature","soil","weather","land","landUnit","water","irrigation","season","rainfall"];
+   labels.forEach((el,i)=>{if(keys[i]) el.textContent=tr(keys[i]);});
+   const suggestBtn=suggest.querySelector(".form-grid .primary"); if(suggestBtn) suggestBtn.textContent=tr("suggestBest");
+ }
+ const staticSelects=[["soil","selectSoil"],["weather","selectWeather"],["water","selectWater"],["landUnit",null],["irrigation",null],["season",null],["rainfall",null]];
+ staticSelects.forEach(([id,ph])=>translateSelect(id,ph));
+
+ const resultHeading=document.querySelector("#resultsSection h2");
+ if(resultHeading) resultHeading.textContent=tr("recommended");
+ const resultDesc=document.querySelector("#resultsSection > .muted");
+ if(resultDesc) resultDesc.textContent=tr("topCrops");
+ const disclaimer=document.querySelector("#resultsSection .disclaimer");
+ if(disclaimer) disclaimer.textContent=tr("disclaimer");
+
+ const history=document.getElementById("historyPage");
+ if(history){
+   const h=history.querySelector("h2"); if(h) h.textContent=tr("history");
+   const p=history.querySelector(".muted"); if(p) p.textContent=tr("historyDesc");
+ }
+ const guide=document.getElementById("guideContent");
+ if(guide && !guide.dataset.cropGuide){
+   const h=guide.querySelector("h2"); if(h) h.textContent=tr("guide");
+   const p=guide.querySelector(".card p"); if(p) p.textContent=tr("guideIntro");
+ }
+ const profile=document.getElementById("profilePage");
+ if(profile){
+   const h=profile.querySelector(":scope > h2"); if(h) h.textContent=tr("profile");
+   const pref=profile.querySelector(".profile-head .muted:last-child");
+   if(pref) pref.innerHTML=tr("preferred")+' <span id="profileLanguage">'+languageDisplay(lang)+'</span>';
+   const buttons=profile.querySelectorAll("button");
+   if(buttons[0]) buttons[0].textContent=tr("changePassword");
+   if(buttons[1]) buttons[1].textContent=tr("logout");
+ }
+ const nav=document.querySelectorAll(".nav-btn");
+ ["home","suggest","history","guide","profile"].forEach((key,i)=>{
+   if(nav[i]) nav[i].lastChild.textContent=tr(key);
+ });
+ const user=getUser();
+ if(user){ user.language=lang; saveUsers(); const pl=document.getElementById("profileLanguage"); if(pl) pl.textContent=languageDisplay(lang); }
+ // Re-render generated content in the newly selected language.
+ if(user && document.getElementById("historyPage").classList.contains("active")) renderHistory();
+ if(document.getElementById("resultsSection") && !document.getElementById("resultsSection").classList.contains("hidden")){
+   const last=window.lastCropResults;
+   if(last) showResults(last);
+ }
+}
+function languageDisplay(lang){
+ return ({en:"English",kn:"ಕನ್ನಡ",hi:"हिंदी",ta:"தமிழ்",te:"తెలుగు"})[lang] || "English";
+}
+
+/* Translate generated recommendation cards too. */
+const originalShowResults = showResults;
+showResults = function(results){
+ window.lastCropResults=results;
+ const container=document.getElementById("cropResults");
+ container.innerHTML="";
+ results.forEach((crop,index)=>{
+   const reason = currentLanguage==="en"
+    ? `Suitable for ${crop.soils.join(", ")} and grows well around ${crop.minTemp}–${crop.maxTemp}°C.`
+    : currentLanguage==="kn"
+    ? `${crop.soils.map(translatedValue).join(", ")} ಮಣ್ಣಿಗೆ ಮತ್ತು ${crop.minTemp}–${crop.maxTemp}°C ತಾಪಮಾನಕ್ಕೆ ಸೂಕ್ತವಾಗಿದೆ.`
+    : currentLanguage==="hi"
+    ? `${crop.soils.map(translatedValue).join(", ")} के लिए और ${crop.minTemp}–${crop.maxTemp}°C तापमान में उपयुक्त है।`
+    : currentLanguage==="ta"
+    ? `${crop.soils.map(translatedValue).join(", ")} மற்றும் ${crop.minTemp}–${crop.maxTemp}°C வெப்பநிலைக்கு ஏற்றது.`
+    : `${crop.soils.map(translatedValue).join(", ")} మరియు ${crop.minTemp}–${crop.maxTemp}°C ఉష్ణోగ్రతకు అనుకూలం.`;
+   container.innerHTML += `
+    <div class="crop-card">
+      <div class="rank">#${index+1}</div>
+      <div class="crop-icon">${crop.icon}</div>
+      <h2>${cropName(crop.name)}</h2>
+      <div class="score">${crop.score}% ${tr("match")}</div>
+      <div class="info-row">🌱 <b>${tr("soilLabel")}</b> ${crop.soils.map(translatedValue).join(", ")}</div>
+      <div class="info-row">🌡️ <b>${tr("tempLabel")}</b> ${crop.minTemp}–${crop.maxTemp}°C</div>
+      <div class="info-row">💧 <b>${tr("waterLabel")}</b> ${translatedValue(crop.water)}</div>
+      <div class="info-row">📅 <b>${tr("seasonLabel")}</b> ${crop.seasons.map(translatedValue).join(", ")}</div>
+      <div class="info-row">⏱️ <b>${tr("durationLabel")}</b> ${crop.duration}</div>
+      <p class="muted">${reason}</p>
+      <button class="guide-btn" onclick="showGuide('${crop.name.replaceAll("'","\\'")}')">${tr("viewGuide")}</button>
+    </div>`;
+ });
+ document.getElementById("resultsSection").classList.remove("hidden");
+ document.getElementById("resultsSection").scrollIntoView({behavior:"smooth"});
+};
+
+/* Full farming guide translation. */
+showGuide = function(cropNameEnglish){
+ const crop=crops.find(c=>c.name===cropNameEnglish);
+ if(!crop) return;
+ const keys=["landPrep","soilPrep","seed","sowing","irrigationStep","nutrients","weeds","pest","maintenance","harvesting","storage"];
+ const descKeys=["landPrepDesc","soilPrepDesc","seedDesc","sowingDesc","irrigationDesc","nutrientsDesc","weedsDesc","pestDesc","maintenanceDesc","harvestingDesc","storageDesc"];
+ const waterText=translatedValue(crop.water);
+ const soilText=crop.soils.map(translatedValue).join(", ");
+ const seasonText=crop.seasons.map(translatedValue).join(", ");
+ let html=`<div class="guide-header">
+  <div style="font-size:50px">${crop.icon}</div>
+  <h1>${tr("howGrow")} ${cropName(crop.name)}</h1>
+  <p style="margin-top:10px">🌡️ ${crop.minTemp}–${crop.maxTemp}°C &nbsp; | &nbsp; 💧 ${waterText} &nbsp; | &nbsp; ⏱️ ${crop.duration}</p>
+  <p style="margin-top:8px">🌱 ${tr("soilLabel")} ${soilText}</p>
+  <p>📅 ${tr("bestSeason")} ${seasonText}</p>
+ </div>`;
+ keys.forEach((key,i)=>{
+   let desc=tr(descKeys[i]);
+   if(i===1) desc=desc.replace("This crop",cropName(crop.name)).replace("ಈ ಬೆಳೆ",cropName(crop.name)).replace("यह फसल",cropName(crop.name)).replace("இந்தப் பயிர்",cropName(crop.name)).replace("ఈ పంట",cropName(crop.name));
+   if(i===4) desc=desc.replace("the stated water requirement",waterText).replace("ಅಗತ್ಯವಿರುವ ನೀರನ್ನು",waterText+" ನೀರನ್ನು").replace("पानी की आवश्यकता",waterText+" पानी की आवश्यकता").replace("நீர் தேவைக்கேற்ப",waterText+" நீர் தேவைக்கேற்ப").replace("నీటి అవసరానికి",waterText+" నీటి అవసరానికి");
+   if(i===9 && currentLanguage==="en") desc=`The approximate growing duration is ${crop.duration}. Harvest when the crop reaches proper maturity according to the variety and local conditions.`;
+   html+=`<div class="card step"><div class="step-number">${i+1}</div><div><h3>${tr(key)}</h3><p>${desc}</p></div></div>`;
+ });
+ html+=`<div class="disclaimer">${tr("guideDisclaimer")}</div>`;
+ const guide=document.getElementById("guideContent");
+ guide.innerHTML=html;
+ guide.dataset.cropGuide="true";
+ goToPage("guidePage");
+};
+
+/* Translate saved history display without changing saved algorithm values. */
+renderHistory = function(){
+ const user=getUser();
+ const container=document.getElementById("historyList");
+ const count=document.getElementById("historyCount");
+ if(count) count.innerText=user?.history?.length || 0;
+ if(!user || !user.history || user.history.length===0){
+   container.innerHTML=`<div class="card"><p>${tr("noHistory")}</p></div>`;
+   return;
+ }
+ container.innerHTML="";
+ user.history.forEach((item,index)=>{
+  container.innerHTML+=`<div class="card history-card"><div>
+   <h3>🌾 ${item.crops.map(c=>cropName(c.name)).join(", ")}</h3>
+   <p class="muted" style="margin-top:5px">${item.date}</p>
+   <p style="margin-top:8px">🌱 ${translatedValue(item.soil)} | 🌡️ ${item.temperature}°C | ☁️ ${translatedValue(item.weather)} | 💧 ${translatedValue(item.water)}</p>
+   <p class="muted">📍 ${item.district}, ${item.state} • ${item.land}</p>
+  </div><button onclick="openHistory(${index})">${tr("open")}</button></div>`;
+ });
+};
+
+/* Localized validation messages. */
+register = function(){
+ const name=document.getElementById("regName").value.trim();
+ const mobile=document.getElementById("regMobile").value.trim();
+ const password=document.getElementById("regPassword").value;
+ const confirm=document.getElementById("regConfirm").value;
+ if(!name||!mobile||!password||!confirm){alert(tr("alertAll"));return;}
+ if(!/^[0-9]{10}$/.test(mobile)){alert(tr("alertMobile"));return;}
+ if(password.length<4){alert(tr("alertPassLength"));return;}
+ if(password!==confirm){alert(tr("alertPassMatch"));return;}
+ if(users.some(u=>u.mobile===mobile)){alert(tr("alertAccount"));return;}
+ users.push({name,mobile,password,language:currentLanguage,history:[]});
+ saveUsers(); alert(tr("alertCreated"));
+ document.getElementById("loginName").value=name;
+ document.getElementById("loginMobile").value=mobile;
+ showLogin();
+};
+login = function(){
+ const name=document.getElementById("loginName").value.trim();
+ const mobile=document.getElementById("loginMobile").value.trim();
+ const password=document.getElementById("loginPassword").value;
+ const user=users.find(u=>u.mobile===mobile&&u.password===password);
+ if(!user){alert(tr("alertInvalid"));return;}
+ if(name&&name.toLowerCase()!==user.name.toLowerCase()){alert(tr("alertName"));return;}
+ currentMobile=mobile; localStorage.setItem("cropCurrentUser",mobile);
+ document.getElementById("loginPage").style.display="none";
+ document.getElementById("app").style.display="block";
+ renderUser();
+};
+forgotPassword = function(){
+ const mobile=prompt(tr("promptMobile"));
+ const user=users.find(u=>u.mobile===mobile);
+ if(!user){alert(tr("alertNotFound"));return;}
+ const password=prompt(tr("promptNewPass"));
+ if(!password||password.length<4){alert(tr("alertPassLength"));return;}
+ user.password=password; saveUsers(); alert(tr("alertPassword"));
+};
+changePassword = function(){
+ const user=getUser();
+ const old=prompt(tr("promptOldPass"));
+ if(old!==user.password){alert(tr("alertWrongPassword"));return;}
+ const newPass=prompt(tr("promptNewPass"));
+ if(!newPass||newPass.length<4){alert(tr("alertPassLength"));return;}
+ user.password=newPass; saveUsers(); alert(tr("alertPassword"));
+};
+
+/* Preserve the selected language after login and across refreshes. */
+const previousRenderUser=renderUser;
+renderUser=function(){
+ const user=getUser();
+ if(!user) return;
+ document.getElementById("welcomeName").textContent=user.name;
+ document.getElementById("profileName").textContent=user.name;
+ document.getElementById("profileMobile").textContent=user.mobile;
+ changeLanguage(user.language || currentLanguage || "en");
+ renderHistory();
+};
+</script>
+
+</body>
+</html>
